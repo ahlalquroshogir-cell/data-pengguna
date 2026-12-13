@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Panel Pengguna & Absensi — Liquid Glass</title>
+<title>Panel Pengguna & Absensi — Liquid Glass (Fixed v2)</title>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
@@ -37,14 +37,12 @@ body { font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif; c
 .btn-qr { background: linear-gradient(135deg, rgba(111,66,193,0.7) 0%, rgba(90,50,163,0.6) 100%); border-color: rgba(111,66,193,0.5); }
 .btn-card { background: linear-gradient(135deg, rgba(232,62,140,0.7) 0%, rgba(194,24,91,0.6) 100%); border-color: rgba(232,62,140,0.5); }
 .btn-bulk { background: linear-gradient(135deg, rgba(23,162,184,0.7) 0%, rgba(19,132,150,0.6) 100%); border-color: rgba(23,162,184,0.5); }
-.btn-bulk:disabled { background: rgba(108,117,125,0.3); cursor: not-allowed; opacity: 0.5; }
+.btn-bulk:disabled, .btn-bulk-qr:disabled, .btn-bulk-card:disabled { background: rgba(108,117,125,0.3); cursor: not-allowed; opacity: 0.5; }
 .btn-bulk-qr { background: linear-gradient(135deg, rgba(111,66,193,0.7) 0%, rgba(90,50,163,0.6) 100%); border-color: rgba(111,66,193,0.5); }
-.btn-bulk-qr:disabled { background: rgba(108,117,125,0.3); cursor: not-allowed; opacity: 0.5; }
 .btn-bulk-card { background: linear-gradient(135deg, rgba(232,62,140,0.7) 0%, rgba(194,24,91,0.6) 100%); border-color: rgba(232,62,140,0.5); }
-.btn-bulk-card:disabled { background: rgba(108,117,125,0.3); cursor: not-allowed; opacity: 0.5; }
 .file-label { background: linear-gradient(135deg, rgba(23,162,184,0.7) 0%, rgba(19,132,150,0.6) 100%); border-color: rgba(23,162,184,0.5); }
 #fileInput { display: none; }
-.form-container { border-radius: 22px; overflow: hidden; max-height: 0; opacity: 0; transition: max-height 0.5s, opacity 0.4s, padding 0.4s, margin 0.4s; padding: 0 30px; margin-bottom: 0; background: linear-gradient(135deg, rgba(255,255,255,0.12) 0%, rgba(255,255,255,0.04) 100%); backdrop-filter: blur(28px) saturate(180%); border: 1px solid rgba(255,255,255,0.2); box-shadow: 0 12px 40px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.25); }
+.form-container { border-radius: 22px; overflow: visible; max-height: 0; opacity: 0; transition: max-height 0.5s, opacity 0.4s, padding 0.4s, margin 0.4s; padding: 0 30px; margin-bottom: 0; background: linear-gradient(135deg, rgba(255,255,255,0.12) 0%, rgba(255,255,255,0.04) 100%); backdrop-filter: blur(28px) saturate(180%); border: 1px solid rgba(255,255,255,0.2); box-shadow: 0 12px 40px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.25); }
 .form-container.show { max-height: 2000px; opacity: 1; padding: 28px 34px; margin-bottom: 22px; }
 .form-container h2 { text-align: center; margin: 0 0 22px; color: #fff; font-size: 22px; font-weight: 700; }
 .form-row { display: flex; gap: 14px; flex-wrap: wrap; }
@@ -52,6 +50,7 @@ body { font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif; c
 .form-group { margin-bottom: 14px; }
 .form-group label { display: block; margin-bottom: 6px; font-weight: 600; color: rgba(255,255,255,0.85); font-size: 13px; }
 .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 11px 14px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15); border-radius: 10px; font-size: 14px; font-family: inherit; color: #fff; }
+.form-group input[type="time"] { cursor: pointer; color-scheme: dark; }
 .form-group input::placeholder, .form-group textarea::placeholder { color: rgba(255,255,255,0.4); }
 .form-group select option { background: #1a2340; color: #fff; }
 .form-group input:focus, .form-group select:focus, .form-group textarea:focus { outline: none; border-color: rgba(74,144,226,0.6); background: rgba(255,255,255,0.12); box-shadow: 0 0 0 3px rgba(74,144,226,0.2); }
@@ -121,12 +120,12 @@ code.kode { background: rgba(111,66,193,0.2); padding: 3px 8px; border-radius: 6
 .telat-toggle label { font-weight: 600; color: rgba(255,255,255,0.9); cursor: pointer; flex: 1; }
 .telat-form { display: none; padding: 16px; background: rgba(255,255,255,0.05); border-radius: 10px; border: 1px solid rgba(240,173,78,0.4); margin-top: 12px; }
 .telat-form.show { display: block; }
-.telat-form input[type=time] { width: 100%; padding: 10px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15); border-radius: 8px; font-size: 14px; color: #fff; }
+.telat-form input[type=time] { width: 100%; padding: 10px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15); border-radius: 8px; font-size: 14px; color: #fff; color-scheme: dark; }
 .auto-info { background: linear-gradient(135deg, rgba(74,144,226,0.2) 0%, rgba(53,122,184,0.1) 100%); border: 1px solid rgba(74,144,226,0.4); border-left: 4px solid rgba(74,144,226,0.8); padding: 12px 18px; border-radius: 10px; margin-bottom: 18px; font-size: 13px; color: #a8c5ff; }
 .upload-info { background: linear-gradient(135deg, rgba(23,162,184,0.15) 0%, rgba(19,132,150,0.08) 100%); border: 1px solid rgba(23,162,184,0.4); border-left: 4px solid rgba(23,162,184,0.8); padding: 14px 18px; border-radius: 10px; margin-bottom: 18px; font-size: 13px; color: #9ae8f0; line-height: 1.6; }
 .upload-info b { color: #c9f0f8; }
 .absensi-list { display: flex; flex-direction: column; gap: 14px; }
-.absensi-item { background: linear-gradient(135deg, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0.03) 100%); backdrop-filter: blur(20px) saturate(180%); border: 1px solid rgba(255,255,255,0.15); border-radius: 18px; overflow: hidden; transition: all 0.3s; }
+.absensi-item { background: linear-gradient(135deg, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0.03) 100%); backdrop-filter: blur(20px) saturate(180%); border: 1px solid rgba(255,255,255,0.15); border-radius: 18px; overflow: visible; transition: all 0.3s; }
 .absensi-item:hover { border-color: rgba(74,144,226,0.4); transform: translateY(-2px); }
 .absensi-item.expanded { border-color: rgba(240,173,78,0.5); }
 .absensi-main { display: flex; justify-content: space-between; align-items: center; padding: 18px 22px; gap: 16px; flex-wrap: wrap; }
@@ -147,6 +146,7 @@ code.kode { background: rgba(111,66,193,0.2); padding: 3px 8px; border-radius: 6
 .absensi-edit-panel h4 { margin: 0 0 14px; color: #ffd89a; font-size: 15px; font-weight: 700; }
 .inline-form-row { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
 .inline-form-row .form-group { flex: 1; min-width: 200px; margin-bottom: 0; }
+.inline-form-row input[type=time] { cursor: pointer; color-scheme: dark; }
 .inline-hari-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px,1fr)); gap: 8px; margin-top: 8px; }
 .inline-hari-check { display: flex; align-items: center; gap: 8px; padding: 10px 12px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.15); border-radius: 10px; cursor: pointer; transition: all 0.2s; font-size: 13px; }
 .inline-hari-check:hover { background: rgba(74,144,226,0.15); }
@@ -159,6 +159,7 @@ code.kode { background: rgba(111,66,193,0.2); padding: 3px 8px; border-radius: 6
 .inline-telat-toggle label { font-weight: 600; color: rgba(255,255,255,0.9); cursor: pointer; flex: 1; font-size: 13px; }
 .inline-telat-form { display: none; padding: 12px; background: rgba(255,255,255,0.05); border-radius: 8px; border: 1px solid rgba(240,173,78,0.4); margin-bottom: 12px; }
 .inline-telat-form.show { display: block; }
+.inline-telat-form input[type=time] { color-scheme: dark; cursor: pointer; }
 .inline-actions { display: flex; gap: 10px; margin-top: 14px; justify-content: flex-end; }
 .inline-actions button { padding: 10px 22px; border: 1px solid rgba(255,255,255,0.2); border-radius: 10px; font-weight: 600; cursor: pointer; color: #fff; font-size: 13px; transition: all 0.2s; backdrop-filter: blur(10px); }
 .inline-peserta-section { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.15); border-radius: 12px; padding: 14px; margin-bottom: 14px; }
@@ -176,11 +177,6 @@ code.kode { background: rgba(111,66,193,0.2); padding: 3px 8px; border-radius: 6
 .peserta-dropdown-search::before { content: '🔍'; position: absolute; left: 12px; top: 50%; transform: translateY(-50%); font-size: 12px; opacity: 0.5; }
 .peserta-dropdown-list { max-height: 280px; overflow-y: auto; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; padding: 6px; }
 .peserta-dropdown-empty { text-align: center; padding: 18px; color: rgba(255,255,255,0.5); font-style: italic; font-size: 13px; }
-.qr-display { display: flex; flex-direction: column; align-items: center; padding: 18px; }
-.qr-display canvas { border: 10px solid rgba(255,255,255,0.9); box-shadow: 0 8px 32px rgba(0,0,0,0.4); border-radius: 12px; }
-.qr-name { margin-top: 18px; font-size: 19px; font-weight: 700; color: #fff; text-align: center; }
-.qr-id { color: rgba(255,255,255,0.7); font-size: 13px; margin-top: 6px; }
-.qr-code-text { margin-top: 12px; padding: 8px 16px; background: rgba(111,66,193,0.2); border: 1px solid rgba(111,66,193,0.4); border-radius: 8px; font-family: monospace; font-size: 13px; color: #c9a8ff; font-weight: 700; }
 .password-cell { display: flex; align-items: center; gap: 8px; }
 .password-text { font-family: monospace; letter-spacing: 1.5px; color: #fff; min-width: 70px; }
 .password-text.hidden { color: rgba(255,255,255,0.3); }
@@ -195,6 +191,11 @@ code.kode { background: rgba(111,66,193,0.2); padding: 3px 8px; border-radius: 6
 .bulk-preview-item .bp-arrow { color: rgba(255,255,255,0.5); margin: 0 8px; }
 .bulk-preview-item .bp-to { color: #a8f0b8; font-weight: 700; font-size: 12px; }
 .bulk-info-box { background: rgba(240,173,78,0.15); border: 1px solid rgba(240,173,78,0.4); border-left: 4px solid rgba(240,173,78,0.8); padding: 12px 16px; border-radius: 10px; font-size: 13px; color: #ffd89a; margin-bottom: 14px; }
+.qr-display { display: flex; flex-direction: column; align-items: center; padding: 18px; }
+.qr-display canvas { border: 10px solid rgba(255,255,255,0.9); box-shadow: 0 8px 32px rgba(0,0,0,0.4); border-radius: 12px; }
+.qr-name { margin-top: 18px; font-size: 19px; font-weight: 700; color: #fff; text-align: center; }
+.qr-id { color: rgba(255,255,255,0.7); font-size: 13px; margin-top: 6px; }
+.qr-code-text { margin-top: 12px; padding: 8px 16px; background: rgba(111,66,193,0.2); border: 1px solid rgba(111,66,193,0.4); border-radius: 8px; font-family: monospace; font-size: 13px; color: #c9a8ff; font-weight: 700; }
 </style>
 </head>
 <body>
@@ -209,7 +210,6 @@ code.kode { background: rgba(111,66,193,0.2); padding: 3px 8px; border-radius: 6
 <button type="button" class="tab-btn" data-tab="absensi">📅 Absensi</button>
 </div>
 
-<!-- ========== TAB PENGGUNA ========== -->
 <div class="tab-content active" id="tab-pengguna">
 <div class="header-buttons">
 <label for="fileInput" class="file-label">📁 Upload Excel</label>
@@ -257,7 +257,6 @@ code.kode { background: rgba(111,66,193,0.2); padding: 3px 8px; border-radius: 6
 </div>
 </div>
 
-<!-- ========== TAB ABSENSI ========== -->
 <div class="tab-content" id="tab-absensi">
 <div class="header-buttons"><button type="button" id="toggleAbsensiBtn" class="btn btn-add">+ Buat Absensi</button></div>
 <div class="upload-info"><b>Cara Kerja:</b> Buat absensi sekali, pilih hari wajib & batas waktu. Sistem otomatis membuat entri absensi SETIAP HARI sesuai jadwal.</div>
@@ -294,7 +293,6 @@ code.kode { background: rgba(111,66,193,0.2); padding: 3px 8px; border-radius: 6
 </div>
 </div>
 
-<!-- ========== MODALS ========== -->
 <div class="modal-overlay" id="editModal">
 <div class="modal-box">
 <div class="modal-header"><h3>✏️ Edit Pengguna</h3><button type="button" class="modal-close" onclick="closeEditModal()">✕</button></div>
@@ -1255,8 +1253,11 @@ if (!absensi) return;
 absensiList.forEach(function(a) {
 if (a.absensiProgramId === absensiId) {
 a.peserta = absensi.peserta.slice();
-a.waktuMulai = absensi.waktuMulai; a.waktuSelesai = absensi.waktuSelesai;
-a.telatAktif = absensi.telatAktif; a.telatDari = absensi.telatDari; a.telatSampai = absensi.telatSampai;
+a.waktuMulai = absensi.waktuMulai;
+a.waktuSelesai = absensi.waktuSelesai;
+a.telatAktif = absensi.telatAktif;
+a.telatDari = absensi.telatDari;
+a.telatSampai = absensi.telatSampai;
 }
 });
 }
@@ -1337,7 +1338,13 @@ expandedPesertaDropdownId = null;
 }
 });
 
-// ============ ABSENSI INLINE EDIT ============
+// ============================================================
+// ✅ 🔧 ABSENSI INLINE EDIT - FIXED v2
+//    BUG FIX:
+//    1. ID input sekarang UNIK per absensi (suffix -${programId})
+//    2. Value input waktu/nama langsung dari data (bukan hardcoded)
+//    3. Tidak perlu setTimeout override lagi
+// ============================================================
 function toggleEditAbsensi(id) {
 if (editingAbsensiInlineId === id) {
 editingAbsensiInlineId = null; expandedPesertaDropdownId = null; isUserEditing = false;
@@ -1352,35 +1359,21 @@ setTimeout(function() {
 const item = document.getElementById('absensi-item-' + id);
 if (item) {
 item.classList.add('expanded');
-const namaEl = document.getElementById('inlineEditNama');
-if (namaEl) namaEl.value = absensi.nama;
-const wm = document.getElementById('inlineEditWaktuMulai');
-if (wm) wm.value = absensi.waktuMulai || '00:00';
-const ws = document.getElementById('inlineEditWaktuSelesai');
-if (ws) ws.value = absensi.waktuSelesai || '23:59';
-renderInlineHariGrid(id);
-document.querySelectorAll('#inlineHariGrid-' + id + ' input').forEach(function(cb) {
-cb.checked = absensi.hariWajib.includes(cb.value);
-updateInlineHariCheck(id, cb.value);
-});
-const ta = document.getElementById('inlineEditTelatAktif');
-if (ta) ta.checked = !!absensi.telatAktif;
-const td = document.getElementById('inlineEditTelatDari');
-if (td) td.value = absensi.telatDari || '08:00';
-const ts = document.getElementById('inlineEditTelatSampai');
-if (ts) ts.value = absensi.telatSampai || '08:15';
-toggleInlineTelatForm();
 item.scrollIntoView({behavior:'smooth', block:'nearest'});
 }
 }, 50);
 }
-function renderInlineHariGrid(programId) {
+
+function renderInlineHariGrid(programId, hariWajib) {
 const grid = document.getElementById('inlineHariGrid-' + programId);
 if (!grid) return;
+hariWajib = hariWajib || [];
 grid.innerHTML = HARI_LIST.map(function(hari) {
-return '<label class="inline-hari-check" id="ihc-' + programId + '-' + hari + '"><input type="checkbox" value="' + hari + '" onchange="updateInlineHariCheck(\'' + programId + '\', \'' + hari + '\')"><span>' + hari + '</span></label>';
+const isChecked = hariWajib.includes(hari);
+return '<label class="inline-hari-check ' + (isChecked ? 'checked' : '') + '" id="ihc-' + programId + '-' + hari + '"><input type="checkbox" value="' + hari + '" ' + (isChecked ? 'checked' : '') + ' onchange="updateInlineHariCheck(\'' + programId + '\', \'' + hari + '\')"><span>' + hari + '</span></label>';
 }).join('');
 }
+
 function updateInlineHariCheck(programId, hari) {
 const cb = document.querySelector('#ihc-' + programId + '-' + hari + ' input');
 const label = document.getElementById('ihc-' + programId + '-' + hari);
@@ -1388,37 +1381,72 @@ if (!cb || !label) return;
 if (cb.checked) label.classList.add('checked');
 else label.classList.remove('checked');
 }
+
 function toggleInlineTelatForm() {
-const cb = document.getElementById('inlineEditTelatAktif');
-const form = document.getElementById('inlineTelatForm');
-const toggle = document.getElementById('inlineTelatToggle');
+const cb = document.getElementById('inlineEditTelatAktif-' + editingAbsensiInlineId);
+const form = document.getElementById('inlineTelatForm-' + editingAbsensiInlineId);
+const toggle = document.getElementById('inlineTelatToggle-' + editingAbsensiInlineId);
+if (!cb) return;
 if (cb.checked) { form.classList.add('show'); toggle.classList.add('active'); }
 else { form.classList.remove('show'); toggle.classList.remove('active'); }
 }
+
 function saveInlineEdit() {
 if (!editingAbsensiInlineId) return;
-const absensi = absensiProgramList.find(function(p) { return p.id === editingAbsensiInlineId; });
+const pid = editingAbsensiInlineId;
+const absensi = absensiProgramList.find(function(p) { return p.id === pid; });
 if (!absensi) return;
-const nama = document.getElementById('inlineEditNama').value.trim();
-if (!nama) { alert('Nama wajib diisi!'); return; }
-const hariWajib = Array.from(document.querySelectorAll('#inlineHariGrid-' + editingAbsensiInlineId + ' input:checked')).map(function(cb) { return cb.value; });
-if (!hariWajib.length) { alert('Pilih minimal 1 hari!'); return; }
-const telatAktif = document.getElementById('inlineEditTelatAktif').checked;
-absensi.nama = nama; absensi.hariWajib = hariWajib;
-absensi.waktuMulai = document.getElementById('inlineEditWaktuMulai').value || '00:00';
-absensi.waktuSelesai = document.getElementById('inlineEditWaktuSelesai').value || '23:59';
-absensi.telatAktif = telatAktif;
-absensi.telatDari = telatAktif ? document.getElementById('inlineEditTelatDari').value : null;
-absensi.telatSampai = telatAktif ? document.getElementById('inlineEditTelatSampai').value : null;
-regenerateEntri(editingAbsensiInlineId); syncEntri();
-editingAbsensiInlineId = null; expandedPesertaDropdownId = null; isUserEditing = false;
-saveData(); renderAbsensiList();
-showToast('Absensi berhasil diupdate!');
+
+// ✅ Ambil input dengan ID unik per absensi
+const namaEl = document.getElementById('inlineEditNama-' + pid);
+const wmEl = document.getElementById('inlineEditWaktuMulai-' + pid);
+const wsEl = document.getElementById('inlineEditWaktuSelesai-' + pid);
+const tdEl = document.getElementById('inlineEditTelatDari-' + pid);
+const tsEl = document.getElementById('inlineEditTelatSampai-' + pid);
+const taEl = document.getElementById('inlineEditTelatAktif-' + pid);
+
+if (!namaEl || !wmEl || !wsEl) {
+showToast('❌ Form tidak ditemukan, coba buka edit lagi', '#d9534f');
+return;
 }
+
+const nama = namaEl.value.trim();
+if (!nama) { alert('Nama wajib diisi!'); return; }
+
+const hariWajib = Array.from(document.querySelectorAll('#inlineHariGrid-' + pid + ' input:checked')).map(function(cb) { return cb.value; });
+if (!hariWajib.length) { alert('Pilih minimal 1 hari!'); return; }
+
+const telatAktif = taEl ? taEl.checked : false;
+const waktuMulaiVal = wmEl.value || '00:00';
+const waktuSelesaiVal = wsEl.value || '23:59';
+
+console.log('[SAVE] Program:', pid, '| Nama:', nama, '| Waktu:', waktuMulaiVal, '-', waktuSelesaiVal);
+
+absensi.nama = nama;
+absensi.hariWajib = hariWajib;
+absensi.waktuMulai = waktuMulaiVal;
+absensi.waktuSelesai = waktuSelesaiVal;
+absensi.telatAktif = telatAktif;
+absensi.telatDari = telatAktif && tdEl ? tdEl.value : null;
+absensi.telatSampai = telatAktif && tsEl ? tsEl.value : null;
+
+regenerateEntri(pid);
+syncEntri();
+
+editingAbsensiInlineId = null;
+expandedPesertaDropdownId = null;
+isUserEditing = false;
+
+saveData();
+renderAbsensiList();
+showToast('✅ Absensi diupdate! "' + nama + '" | Jam: ' + waktuMulaiVal + ' - ' + waktuSelesaiVal);
+}
+
 function cancelInlineEdit() {
 editingAbsensiInlineId = null; expandedPesertaDropdownId = null; isUserEditing = false;
 renderAbsensiList();
 }
+
 function deleteAbsensiProgram(id) {
 if (!confirm('Yakin ingin menghapus absensi ini?')) return;
 absensiProgramList = absensiProgramList.filter(function(p) { return p.id !== id; });
@@ -1427,6 +1455,7 @@ if (editingAbsensiInlineId === id) { editingAbsensiInlineId = null; expandedPese
 saveData(); renderAbsensiList();
 showToast('Absensi dihapus!', '#d9534f');
 }
+
 function renderAbsensiList() {
 document.getElementById('absensiCountBadge').textContent = absensiProgramList.length;
 const el = document.getElementById('absensiListContainer');
@@ -1440,8 +1469,24 @@ const hariChips = HARI_LIST.map(function(h) { return '<span class="day-chip ' + 
 const isExpanded = editingAbsensiInlineId === p.id;
 const dibuatText = p.tanggalDibuat ? formatTanggalShort(p.tanggalDibuat) : '-';
 const pesertaCount = (p.peserta || []).length;
-return '<div class="absensi-item ' + (isExpanded ? 'expanded' : '') + '" id="absensi-item-' + p.id + '"><div class="absensi-main"><div class="absensi-info"><div class="absensi-name"><span>' + esc(p.nama) + '</span><span class="badge badge-success">' + pct + '%</span><span class="badge badge-info">∞ Aktif</span></div><div class="absensi-days">' + hariChips + '</div><div class="absensi-meta"><span>📅 Dibuat: ' + dibuatText + '</span><span>⏰ ' + (p.waktuMulai || '00:00') + ' - ' + (p.waktuSelesai || '23:59') + '</span><span>👥 ' + pesertaCount + ' peserta</span><span>📋 ' + totalEntri + ' entri</span><span>✅ ' + stats.totalHadir + ' hadir</span><span>✗ ' + stats.totalAbsen + ' absen</span>' + (p.telatAktif ? '<span>⚠ Batas Telat: ' + p.telatSampai + '</span>' : '') + '</div></div><div class="absensi-actions"><button class="btn-edit-abs ' + (isExpanded ? 'active' : '') + '" onclick="toggleEditAbsensi(\'' + p.id + '\')">' + (isExpanded ? '✕ Tutup' : '✏️ Edit') + '</button><button class="btn-del-abs" onclick="deleteAbsensiProgram(\'' + p.id + '\')">🗑️ Hapus</button></div></div><div class="absensi-edit-panel"><h4>✏️ Edit Absensi</h4><div class="form-group"><label>Nama Absensi</label><input type="text" id="inlineEditNama"></div><div class="inline-form-row" style="background:rgba(255,255,255,0.04);padding:14px;border-radius:10px;margin-bottom:12px;"><div class="form-group"><label>⏰ Waktu Mulai</label><input type="time" id="inlineEditWaktuMulai" value="19:00"></div><div class="form-group"><label>⏰ Waktu Selesai</label><input type="time" id="inlineEditWaktuSelesai" value="21:00"></div></div><div class="form-group"><label>📅 Hari Wajib</label><div class="inline-hari-grid" id="inlineHariGrid-' + p.id + '"></div></div><div class="inline-telat-toggle" id="inlineTelatToggle"><input type="checkbox" id="inlineEditTelatAktif" onchange="toggleInlineTelatForm()"><label for="inlineEditTelatAktif">⏰ Toleransi Telat</label></div><div class="inline-telat-form" id="inlineTelatForm"><div class="inline-form-row"><div class="form-group"><label>Dari Jam</label><input type="time" id="inlineEditTelatDari" value="08:00"></div><div class="form-group"><label>Sampai Jam</label><input type="time" id="inlineEditTelatSampai" value="08:15"></div></div></div><div class="inline-peserta-section"><div class="inline-peserta-header"><h5>👥 Peserta</h5><div class="inline-peserta-buttons"><button type="button" class="btn-dropdown-peserta" id="btn-dropdown-' + p.id + '" onclick="togglePesertaDropdown(\'' + p.id + '\')"><span>📋 Daftar Peserta</span><span class="count-badge" id="dropdown-count-' + p.id + '">' + pesertaCount + '</span><span>▼</span></button><button type="button" class="btn-add-peserta" data-programid="' + p.id + '" onclick="openAddPesertaModal(\'' + p.id + '\')">➕ Tambah Peserta</button></div></div><div class="peserta-dropdown-panel" id="peserta-dropdown-' + p.id + '"><div class="peserta-dropdown-search"><input type="text" id="peserta-dropdown-search-' + p.id + '" placeholder="Cari..." oninput="renderPesertaDropdownList(\'' + p.id + '\')"></div><div class="peserta-dropdown-list" id="peserta-dropdown-list-' + p.id + '"></div></div></div><div class="inline-actions"><button style="background:rgba(108,117,125,0.6);" onclick="cancelInlineEdit()">Batal</button><button style="background:rgba(40,167,69,0.7);" onclick="saveInlineEdit()">💾 Simpan</button></div></div></div>';
+
+// ✅ FIX v2: Ambil waktu dari data, bukan hardcoded
+const waktuMulai = p.waktuMulai || '00:00';
+const waktuSelesai = p.waktuSelesai || '23:59';
+const telatDari = p.telatDari || '08:00';
+const telatSampai = p.telatSampai || '08:15';
+const telatAktif = !!p.telatAktif;
+const pid = p.id; // ID unik untuk suffix input
+
+return '<div class="absensi-item ' + (isExpanded ? 'expanded' : '') + '" id="absensi-item-' + pid + '"><div class="absensi-main"><div class="absensi-info"><div class="absensi-name"><span>' + esc(p.nama) + '</span><span class="badge badge-success">' + pct + '%</span><span class="badge badge-info">∞ Aktif</span></div><div class="absensi-days">' + hariChips + '</div><div class="absensi-meta"><span>📅 Dibuat: ' + dibuatText + '</span><span>⏰ ' + waktuMulai + ' - ' + waktuSelesai + '</span><span>👥 ' + pesertaCount + ' peserta</span><span>📋 ' + totalEntri + ' entri</span><span>✅ ' + stats.totalHadir + ' hadir</span><span>✗ ' + stats.totalAbsen + ' absen</span>' + (telatAktif ? '<span>⚠ Batas Telat: ' + telatSampai + '</span>' : '') + '</div></div><div class="absensi-actions"><button class="btn-edit-abs ' + (isExpanded ? 'active' : '') + '" onclick="toggleEditAbsensi(\'' + pid + '\')">' + (isExpanded ? '✕ Tutup' : '✏️ Edit') + '</button><button class="btn-del-abs" onclick="deleteAbsensiProgram(\'' + pid + '\')">🗑️ Hapus</button></div></div><div class="absensi-edit-panel"><h4>✏️ Edit Absensi</h4><div class="form-group"><label>Nama Absensi</label><input type="text" id="inlineEditNama-' + pid + '" value="' + esc(p.nama) + '"></div><div class="inline-form-row" style="background:rgba(255,255,255,0.04);padding:14px;border-radius:10px;margin-bottom:12px;"><div class="form-group"><label>⏰ Waktu Mulai</label><input type="time" id="inlineEditWaktuMulai-' + pid + '" value="' + esc(waktuMulai) + '"></div><div class="form-group"><label>⏰ Waktu Selesai</label><input type="time" id="inlineEditWaktuSelesai-' + pid + '" value="' + esc(waktuSelesai) + '"></div></div><div class="form-group"><label>📅 Hari Wajib</label><div class="inline-hari-grid" id="inlineHariGrid-' + pid + '"></div></div><div class="inline-telat-toggle ' + (telatAktif ? 'active' : '') + '" id="inlineTelatToggle-' + pid + '"><input type="checkbox" id="inlineEditTelatAktif-' + pid + '" ' + (telatAktif ? 'checked' : '') + ' onchange="toggleInlineTelatForm()"><label for="inlineEditTelatAktif-' + pid + '">⏰ Toleransi Telat</label></div><div class="inline-telat-form ' + (telatAktif ? 'show' : '') + '" id="inlineTelatForm-' + pid + '"><div class="inline-form-row"><div class="form-group"><label>Dari Jam</label><input type="time" id="inlineEditTelatDari-' + pid + '" value="' + esc(telatDari) + '"></div><div class="form-group"><label>Sampai Jam</label><input type="time" id="inlineEditTelatSampai-' + pid + '" value="' + esc(telatSampai) + '"></div></div></div><div class="inline-peserta-section"><div class="inline-peserta-header"><h5>👥 Peserta</h5><div class="inline-peserta-buttons"><button type="button" class="btn-dropdown-peserta" id="btn-dropdown-' + pid + '" onclick="togglePesertaDropdown(\'' + pid + '\')"><span>📋 Daftar Peserta</span><span class="count-badge" id="dropdown-count-' + pid + '">' + pesertaCount + '</span><span>▼</span></button><button type="button" class="btn-add-peserta" data-programid="' + pid + '" onclick="openAddPesertaModal(\'' + pid + '\')">➕ Tambah Peserta</button></div></div><div class="peserta-dropdown-panel" id="peserta-dropdown-' + pid + '"><div class="peserta-dropdown-search"><input type="text" id="peserta-dropdown-search-' + pid + '" placeholder="Cari..." oninput="renderPesertaDropdownList(\'' + pid + '\')"></div><div class="peserta-dropdown-list" id="peserta-dropdown-list-' + pid + '"></div></div></div><div class="inline-actions"><button style="background:rgba(108,117,125,0.6);" onclick="cancelInlineEdit()">Batal</button><button style="background:rgba(40,167,69,0.7);" onclick="saveInlineEdit()">💾 Simpan</button></div></div></div>';
 }).join('') + '</div>';
+
+// ✅ Render hari grid dengan data yang benar
+absensiProgramList.forEach(function(p) {
+if (editingAbsensiInlineId === p.id) {
+renderInlineHariGrid(p.id, p.hariWajib);
+}
+});
 }
 
 // ============ KEYBOARD & INIT ============
@@ -1461,7 +1506,7 @@ updateJenjangFilter();
 renderList();
 renderAbsensiList();
 syncEntri();
-console.log('[INIT] Panel Pengguna & Absensi dimuat. Tanggal:', getTodayStr(), '| Hari:', getTodayHari());
+console.log('[INIT] Panel Pengguna & Absensi dimuat (FIXED v2). Tanggal:', getTodayStr(), '| Hari:', getTodayHari());
 </script>
 </body>
 </html>
