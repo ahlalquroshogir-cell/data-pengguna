@@ -42,6 +42,8 @@ body{font-family:'Segoe UI',-apple-system,BlinkMacSystemFont,sans-serif;color:#e
 .btn-bulk:disabled,.btn-bulk-qr:disabled,.btn-bulk-card:disabled{background:rgba(108,117,125,.3);cursor:not-allowed;opacity:.5}
 .btn-bulk-qr{background:linear-gradient(135deg,rgba(111,66,193,.7) 0%,rgba(90,50,163,.6) 100%);border-color:rgba(111,66,193,.5)}
 .btn-bulk-card{background:linear-gradient(135deg,rgba(232,62,140,.7) 0%,rgba(194,24,91,.6) 100%);border-color:rgba(232,62,140,.5)}
+.btn-download-data{background:linear-gradient(135deg,rgba(32,201,151,.75) 0%,rgba(11,148,136,.65) 100%);border-color:rgba(32,201,151,.5)}
+.btn-download-data:hover{background:linear-gradient(135deg,rgba(32,201,151,.9) 0%,rgba(11,148,136,.8) 100%)}
 .file-label{background:linear-gradient(135deg,rgba(23,162,184,.7) 0%,rgba(19,132,150,.6) 100%);border-color:rgba(23,162,184,.5)}
 #fileInput{display:none}
 .form-container{border-radius:22px;overflow:visible;max-height:0;opacity:0;transition:max-height .5s,opacity .4s,padding .4s,margin .4s;padding:0 30px;margin-bottom:0;background:linear-gradient(135deg,rgba(255,255,255,.12) 0%,rgba(255,255,255,.04) 100%);backdrop-filter:blur(28px) saturate(180%);border:1px solid rgba(255,255,255,.2);box-shadow:0 12px 40px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.25)}
@@ -86,7 +88,7 @@ code.kode{background:rgba(111,66,193,.2);padding:3px 8px;border-radius:6px;color
 /* === FLOATING PILL SEARCH TOOLBAR === */
 .search-toolbar {
     position: sticky;
-    top: 90px; /* Mengambang di bawah header & tab */
+    top: 90px;
     z-index: 100;
     display: flex;
     gap: 10px;
@@ -94,7 +96,7 @@ code.kode{background:rgba(111,66,193,.2);padding:3px 8px;border-radius:6px;color
     padding: 10px 16px;
     background: rgba(10, 14, 26, 0.85);
     backdrop-filter: blur(16px) saturate(180%);
-    border-radius: 999px; /* Bentuk Pill */
+    border-radius: 999px;
     border: 1px solid rgba(255, 255, 255, 0.15);
     box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.1);
     align-items: center;
@@ -129,7 +131,7 @@ code.kode{background:rgba(111,66,193,.2);padding:3px 8px;border-radius:6px;color
 }
 .search-toolbar .btn {
     padding: 8px 16px;
-    border-radius: 999px; /* Tombol pill */
+    border-radius: 999px;
     font-size: 12px;
     white-space: nowrap;
 }
@@ -280,7 +282,7 @@ code.kode{background:rgba(111,66,193,.2);padding:3px 8px;border-radius:6px;color
     .container{padding:16px 18px 40px}
     .search-toolbar {
         top: 80px;
-        border-radius: 16px; /* Sedikit kurang bulat di mobile agar muat */
+        border-radius: 16px;
         padding: 12px;
     }
     .search-toolbar .btn {
@@ -338,6 +340,7 @@ code.kode{background:rgba(111,66,193,.2);padding:3px 8px;border-radius:6px;color
 <div class="search-toolbar">
 <div class="search-box"><input type="text" id="searchInput" placeholder="Cari nama, kelas, username..." oninput="renderList()"></div>
 <select class="filter-select" id="filterJenjangPengguna" onchange="renderList()"><option value="">Semua Jenjang / Kelas</option><option value="Lulus">Lulus</option><option value="VII">VII</option></select>
+<button type="button" class="btn btn-download-data" onclick="downloadUserData()" title="Download data pengguna (Nama, Username, Password) ke Excel">📊 Download Data</button>
 <button type="button" class="btn btn-bulk-qr" id="bulkQrBtn" onclick="downloadBulkQr()" disabled>📥 Download QR</button>
 <button type="button" class="btn btn-bulk-card" id="bulkCardBtn" onclick="downloadBulkCard()" disabled>🖼️ Cetak Kartu</button>
 <button type="button" class="btn btn-bulk" id="bulkMoveBtn" onclick="openBulkMoveModal()" disabled>📚 Pindah Kelas</button>
@@ -523,7 +526,7 @@ let shownPasswords=new Set();
 let saveTimeout=null,isSaving=false,pendingSave=false,isUserEditing=false;
 let isLocalUpdate=false,localUpdateTimestamp=0,lastKnownServerTimestamp=0;
 let localDataVersion=0,lastSavedVersion=0,syncInProgress=false;
-let syncLog=[],syncMonitorMinimized=true,lastSyncTime=null; // DIUBAH: default true
+let syncLog=[],syncMonitorMinimized=true,lastSyncTime=null;
 
 const HARI_LIST=['Senin','Selasa','Rabu','Kamis','Jumat','Sabtu','Minggu'];
 const HARI_MAP={0:'Minggu',1:'Senin',2:'Selasa',3:'Rabu',4:'Kamis',5:'Jumat',6:'Sabtu'};
@@ -544,6 +547,37 @@ function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&l
 function sanitizeFilename(n){return String(n||'user').replace(/[\\/:*?"<>|]/g,'_').replace(/\s+/g,' ').trim().substring(0,100)}
 function showToast(m,c){c=c||'#28a745';const t=document.getElementById('toast');t.textContent=m;t.style.background=c;t.style.display='block';clearTimeout(t._tm);t._tm=setTimeout(()=>t.style.display='none',3500)}
 function generateUsername(n){let b=norm(n).replace(/[^a-z0-9]/g,'').slice(0,12)||'user';let u=b,i=1;while(isUsernameExist(u)){u=b+i;i++}return u}
+
+// ============ DOWNLOAD DATA PENGGUNA (EXCEL) ============
+function downloadUserData(){
+    let dataToExport = [];
+    let exportMode = '';
+    if(selectedUsers.size > 0){
+        dataToExport = dataList.filter(u => selectedUsers.has(u.id));
+        exportMode = ' (yang dipilih)';
+    } else {
+        dataToExport = getFilteredDataList();
+        exportMode = ' (semua data)';
+    }
+    if(!dataToExport.length){
+        showToast('❌ Tidak ada data untuk diunduh!','#f0ad4e');
+        return;
+    }
+    const exportData = dataToExport.map((u,i) => ({
+        'No': i+1,
+        'Nama': u.nama || '',
+        'Jenjang/Kelas': u.jenjang || '',
+        'Username': u.username || '',
+        'Password': u.password || ''
+    }));
+    const ws = XLSX.utils.json_to_sheet(exportData);
+    ws['!cols'] = [{wch:5},{wch:35},{wch:15},{wch:22},{wch:22}];
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'Data Pengguna');
+    const timestamp = new Date().toISOString().slice(0,10);
+    XLSX.writeFile(wb, `data_pengguna_${timestamp}.xlsx`);
+    showToast(`✅ ${dataToExport.length} data berhasil diunduh${exportMode}!`);
+}
 
 // ============ SYNC MONITOR ============
 function addSyncLog(type,msg){const t=new Date().toLocaleTimeString('id-ID');syncLog.unshift({type,message:msg,timestamp:t});if(syncLog.length>SYNC_LOG_MAX)syncLog.pop();const p={'success':'✅','error':'❌','warn':'⚠️','info':'ℹ️'}[type]||'•';console.log(`[${t}] ${p} ${msg}`);updateSyncMonitorUI()}
