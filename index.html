@@ -210,8 +210,6 @@ code.kode{background:rgba(111,66,193,.2);padding:3px 8px;border-radius:6px;color
 .inline-telat-form{display:none;padding:12px;background:rgba(255,255,255,.05);border-radius:8px;border:1px solid rgba(240,173,78,.4);margin-bottom:12px}
 .inline-telat-form.show{display:block}
 .inline-telat-form input[type=time]{color-scheme:dark;cursor:pointer}
-.inline-actions{display:flex;gap:10px;margin-top:14px;justify-content:flex-end}
-.inline-actions button{padding:10px 22px;border:1px solid rgba(255,255,255,.2);border-radius:10px;font-weight:600;cursor:pointer;color:#fff;font-size:13px;transition:all .2s;backdrop-filter:blur(10px)}
 .inline-peserta-section{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.15);border-radius:12px;padding:14px;margin-bottom:14px}
 .inline-peserta-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:10px;flex-wrap:wrap}
 .inline-peserta-header h5{margin:0;color:#fff;font-size:14px;font-weight:700}
@@ -606,12 +604,84 @@ if(hnl){addSyncLog('warn','⚠️ Data lokal lebih baru, skip server');if(!syncI
 addSyncLog('success',`📥 Data baru dari server (v${sv})`);dataList=d.dataList||[];absensiProgramList=d.absensiProgramList||[];absensiList=d.absensiList||[];perolehanList=d.perolehanList||[];if(d.counters){counterUser=d.counters.user||1;counterAbsensiProgram=d.counters.program||1;counterAbsensi=d.counters.absensi||1;counterPerolehan=d.counters.perolehan||1}
 localDataVersion=sv;lastSavedVersion=sv;saveToLocalStorage();renderList();updateJenjangFilter();renderAbsensiList();syncEntri();updateSyncMonitorUI()}},err=>addSyncLog('error',`🔌 Firebase error: ${err.message}`));window.addEventListener('online',()=>{addSyncLog('success','🌐 Online kembali');updateSyncMonitorUI();processSyncQueue()});window.addEventListener('offline',()=>{addSyncLog('warn','📴 Offline - data tersimpan lokal');updateSyncMonitorUI()})}
 
-function syncEntri(){const ts=getTodayStr();const td=parseLocalDate(ts);let c=0,ns=false;absensiProgramList.forEach(p=>{const ms=p.tanggalDibuat||ts;const md=parseLocalDate(ms);for(let d=new Date(md.getTime());d<=td;d.setDate(d.getDate()+1)){const h=HARI_MAP[d.getDay()];if(!p.hariWajib.includes(h))continue;const tgs=getLocalDateStr(d);if(absensiList.some(a=>a.absensiProgramId===p.id&&a.tanggal===tgs))continue;const ne={id:nextAbsensiId(),absensiProgramId:p.id,namaKegiatan:p.nama+' - '+formatTanggalShort(tgs),tanggal:tgs,jadwal:h,peserta:p.peserta.slice(),hadir:[],waktuMulai:p.waktuMulai||'00:00',waktuSelesai:p.waktuSelesai||'23:59',telatAktif:p.telatAktif,telatDari:p.telatDari,telatSampai:p.telatSampai,pesertaJoinDate:{}};const ed=parseLocalDate(tgs);p.peserta.forEach(pid=>{ne.pesertaJoinDate[pid]=ed<td?ts:tgs});absensiList.push(ne);counterAbsensi++;c++;ns=true}});if(ns)saveData();return c}
+// 🆕 DIPERBARUI: Menangani format objek peserta dengan tanggalBergabung
+function syncEntri(){
+    const ts=getTodayStr();
+    const td=parseLocalDate(ts);
+    let c=0,ns=false;
+    absensiProgramList.forEach(p=>{
+        const ms=p.tanggalDibuat||ts;
+        const md=parseLocalDate(ms);
+        for(let d=new Date(md.getTime());d<=td;d.setDate(d.getDate()+1)){
+            const h=HARI_MAP[d.getDay()];
+            if(!p.hariWajib.includes(h))continue;
+            const tgs=getLocalDateStr(d);
+            if(absensiList.some(a=>a.absensiProgramId===p.id&&a.tanggal===tgs))continue;
+            
+            // Filter peserta yang sudah bergabung sebelum atau saat sesi berakhir
+            const validPeserta = (p.peserta || []).filter(peserta => {
+                const joinTime = typeof peserta === 'string' ? (new Date(ms + 'T00:00:00').getTime()) : new Date(peserta.tanggalBergabung).getTime();
+                const entriEndTime = new Date(tgs + 'T' + (p.waktuSelesai || '23:59') + ':00').getTime();
+                return joinTime <= entriEndTime;
+            }).map(peserta => typeof peserta === 'string' ? peserta : peserta.id);
+
+            const ne={
+                id:nextAbsensiId(),
+                absensiProgramId:p.id,
+                namaKegiatan:p.nama+' - '+formatTanggalShort(tgs),
+                tanggal:tgs,
+                jadwal:h,
+                peserta:validPeserta,
+                hadir:[],
+                waktuMulai:p.waktuMulai||'00:00',
+                waktuSelesai:p.waktuSelesai||'23:59',
+                telatAktif:p.telatAktif,
+                telatDari:p.telatDari,
+                telatSampai:p.telatSampai,
+                pesertaJoinDate:{}
+            };
+            const ed=parseLocalDate(tgs);
+            validPeserta.forEach(pid => {
+                const pObj = (p.peserta || []).find(x => (typeof x === 'string' ? x : x.id) === pid);
+                ne.pesertaJoinDate[pid] = pObj && pObj.tanggalBergabung ? pObj.tanggalBergabung : (ed < td ? ts : tgs);
+            });
+            absensiList.push(ne);
+            counterAbsensi++;
+            c++;
+            ns=true
+        }
+    });
+    if(ns)saveData();
+    return c
+}
+
 function getNextActiveDate(ap){const t=new Date();t.setHours(0,0,0,0);for(let i=0;i<14;i++){const d=new Date(t);d.setDate(d.getDate()+i);const h=HARI_MAP[d.getDay()];if(ap.hariWajib.includes(h))return{date:getLocalDateStr(d),hari:h,daysFromNow:i}}return null}
 function isStatusHadirValid(s){return s==='Hadir'||s==='Telat'||s==='Pulang'}
 function getStatusRekap(e,uid){if(e.pesertaJoinDate&&e.pesertaJoinDate[uid]&&e.tanggal<e.pesertaJoinDate[uid])return'Tidak Dihitung';const h=(e.hadir||[]).find(x=>x.id===uid);if(h)return h.status;const ts=getTodayStr();const ed=parseLocalDate(e.tanggal);const td=parseLocalDate(ts);if(ed<td)return'Absen';const n=new Date();const nm=n.getHours()*60+n.getMinutes();const s=e.waktuSelesai?parseInt(e.waktuSelesai.split(':')[0])*60+parseInt(e.waktuSelesai.split(':')[1]||0):2359;if(nm>s)return'Absen';return'Belum Hadir'}
-function regenerateEntri(aid){const a=absensiProgramList.find(p=>p.id===aid);if(!a)return;const ts=getTodayStr();const td=parseLocalDate(ts);absensiList.forEach(e=>{if(e.absensiProgramId===aid){e.peserta=a.peserta.slice();e.waktuMulai=a.waktuMulai;e.waktuSelesai=a.waktuSelesai;e.telatAktif=a.telatAktif;e.telatDari=a.telatDari;e.telatSampai=a.telatSampai;if(!e.pesertaJoinDate)e.pesertaJoinDate={};const ed=parseLocalDate(e.tanggal);a.peserta.forEach(pid=>{if(!e.pesertaJoinDate[pid])e.pesertaJoinDate[pid]=ed<td?ts:e.tanggal});Object.keys(e.pesertaJoinDate).forEach(pid=>{if(!a.peserta.includes(pid))delete e.pesertaJoinDate[pid]})}})}
-function syncPesertaToEntri(pid){const p=absensiProgramList.find(x=>x.id===pid);if(!p)return;const ts=getTodayStr();const td=parseLocalDate(ts);const nps=new Set(p.peserta);absensiList.forEach(a=>{if(a.absensiProgramId!==pid)return;if(!a.pesertaJoinDate)a.pesertaJoinDate={};const ed=parseLocalDate(a.tanggal);p.peserta.forEach(uid=>{if(!a.pesertaJoinDate[uid])a.pesertaJoinDate[uid]=ed<td?ts:a.tanggal});a.peserta=p.peserta.slice();if(a.hadir&&a.hadir.length)a.hadir=a.hadir.filter(h=>nps.has(h.id));Object.keys(a.pesertaJoinDate).forEach(uid=>{if(!nps.has(uid))delete a.pesertaJoinDate[uid]})})}
+
+// 🆕 DIPERBARUI: Menangani format objek peserta
+function syncPesertaToEntri(pid){
+    const p=absensiProgramList.find(x=>x.id===pid);
+    if(!p)return;
+    const ts=getTodayStr();
+    const td=parseLocalDate(ts);
+    const nps=new Set((p.peserta||[]).map(x => typeof x === 'string' ? x : x.id));
+    absensiList.forEach(a=>{
+        if(a.absensiProgramId!==pid)return;
+        if(!a.pesertaJoinDate)a.pesertaJoinDate={};
+        const ed=parseLocalDate(a.tanggal);
+        (p.peserta||[]).forEach(pesertaObj => {
+            const uid = typeof pesertaObj === 'string' ? pesertaObj : pesertaObj.id;
+            const joinTime = typeof pesertaObj === 'string' ? (ed < td ? ts : a.tanggal) : pesertaObj.tanggalBergabung;
+            if(!a.pesertaJoinDate[uid]) a.pesertaJoinDate[uid] = joinTime;
+        });
+        a.peserta = Array.from(nps);
+        if(a.hadir&&a.hadir.length)a.hadir=a.hadir.filter(h=>nps.has(h.id));
+        Object.keys(a.pesertaJoinDate).forEach(uid=>{
+            if(!nps.has(uid))delete a.pesertaJoinDate[uid]
+        })
+    })
+}
 
 // ============ FORM PENGGUNA ============
 const form=document.getElementById('userForm');const formContainer=document.getElementById('formContainer');const toggleFormBtn=document.getElementById('toggleFormBtn');
@@ -635,7 +705,24 @@ const usr=dataList.find(d=>d.id===editingId);if(usr){usr.nama=n;usr.jenjang=j;us
 saveData();renderList();updateJenjangFilter();isUserEditing=false;closeEditModal();showToast('Data berhasil diupdate!')}
 editModal.addEventListener('click',e=>{if(e.target===editModal)closeEditModal()});
 
-function deleteData(id){if(!confirm('Yakin ingin menghapus?'))return;dataList=dataList.filter(d=>d.id!==id);selectedUsers.delete(id);shownPasswords.delete(id);absensiProgramList.forEach(p=>p.peserta=p.peserta.filter(x=>x!==id));absensiList.forEach(a=>{a.peserta=a.peserta.filter(p=>p!==id);a.hadir=(a.hadir||[]).filter(h=>h.id!==id);if(a.pesertaJoinDate)delete a.pesertaJoinDate[id]});saveData();renderList();renderAbsensiList();updateBulkUI();showToast('Data dihapus!','#d9534f')}
+// 🆕 DIPERBARUI: Menangani format objek peserta saat hapus user
+function deleteData(id){
+    if(!confirm('Yakin ingin menghapus?'))return;
+    dataList=dataList.filter(d=>d.id!==id);
+    selectedUsers.delete(id);
+    shownPasswords.delete(id);
+    absensiProgramList.forEach(p=>p.peserta=(p.peserta||[]).filter(x => (typeof x === 'string' ? x : x.id) !== id));
+    absensiList.forEach(a=>{
+        a.peserta=a.peserta.filter(p=>p!==id);
+        a.hadir=(a.hadir||[]).filter(h=>h.id!==id);
+        if(a.pesertaJoinDate)delete a.pesertaJoinDate[id]
+    });
+    saveData();
+    renderList();
+    renderAbsensiList();
+    updateBulkUI();
+    showToast('Data dihapus!','#d9534f')
+}
 
 function getFilteredDataList(){const q=norm(document.getElementById('searchInput').value);const jf=document.getElementById('filterJenjangPengguna').value;return dataList.filter(u=>{const mq=!q||norm(u.nama).includes(q)||norm(u.jenjang).includes(q)||norm(u.username).includes(q)||norm(u.kodeAkses).includes(q);const mj=!jf||u.jenjang===jf;return mq&&mj})}
 function updateJenjangFilter(){const s=document.getElementById('filterJenjangPengguna');const cv=s.value;const j=[...new Set(dataList.map(d=>d.jenjang).filter(Boolean))].sort();s.innerHTML='<option value="">Semua Jenjang / Kelas</option>'+j.map(x=>'<option value="'+esc(x)+'">'+esc(x)+'</option>').join('');s.value=cv}
@@ -708,27 +795,158 @@ const ta=document.getElementById('telatAktif').checked;tempAbsensiProgram={id:ne
 const pesertaModal=document.getElementById('pesertaModal');
 function openPesertaModal(){document.getElementById('pesertaSearch').value='';const t=document.getElementById('pesertaModalTitle');t.textContent=pesertaModalContext==='add'?'➕ Tambah Peserta':pesertaModalContext==='edit'?'✏️ Edit Peserta':'✅ Pilih Peserta Absensi';document.getElementById('pesertaTotal').textContent=dataList.length;renderPesertaChecklist();pesertaModal.classList.add('show');document.body.style.overflow='hidden';setTimeout(()=>document.getElementById('pesertaSearch').focus(),200)}
 function closePesertaModal(){pesertaModal.classList.remove('show');document.body.style.overflow='';if(pesertaModalContext==='create')tempAbsensiProgram=null;pesertaModalContext='create';editingPesertaProgramId=null}
-function getFilteredPesertaForModal(){const sv=norm(document.getElementById('pesertaSearch').value);let bl=dataList;if(pesertaModalContext==='add'&&editingPesertaProgramId){const pg=absensiProgramList.find(p=>p.id===editingPesertaProgramId);if(pg){const cps=new Set(pg.peserta||[]);bl=dataList.filter(u=>!cps.has(u.id))}}
-return bl.filter(p=>!sv||norm(p.nama).includes(sv)||norm(p.jenjang).includes(sv)||norm(p.username).includes(sv)||norm(p.kodeAkses).includes(sv))}
-function renderPesertaChecklist(){const l=document.getElementById('pesertaList');if(!dataList.length){l.innerHTML='<div class="empty">Belum ada data pengguna.</div>';return}
-const f=getFilteredPesertaForModal();if(!f.length){l.innerHTML='<div class="empty">'+(pesertaModalContext==='add'?'✅ Semua pengguna sudah menjadi peserta.':'Tidak ada yang cocok.')+'</div>';updatePesertaCounter();return}
-let cp=[];if((pesertaModalContext==='edit'||pesertaModalContext==='add')&&editingPesertaProgramId){const pg=absensiProgramList.find(p=>p.id===editingPesertaProgramId);if(pg)cp=pg.peserta||[]}else if(tempAbsensiProgram)cp=tempAbsensiProgram.peserta||[];
-l.innerHTML=f.map(p=>{const ic=cp.includes(p.id);return'<label style="display:flex;align-items:center;padding:10px 12px;border-radius:8px;cursor:pointer;"><input type="checkbox" value="'+p.id+'" '+(ic?'checked':'')+' onchange="togglePesertaItem(\''+p.id+'\', this.checked)" style="margin-right:12px;width:16px;height:16px;cursor:pointer;accent-color:#4a90e2;"><div style="flex:1;"><div style="font-weight:700;color:#fff;">'+esc(p.nama)+'</div><div style="font-size:12px;color:rgba(255,255,255,.6);">'+esc(p.jenjang)+' • @'+esc(p.username||'-')+'</div></div></label>'}).join('');updatePesertaCounter()}
-function togglePesertaItem(uid,c){let cp;if((pesertaModalContext==='edit'||pesertaModalContext==='add')&&editingPesertaProgramId){const pg=absensiProgramList.find(p=>p.id===editingPesertaProgramId);if(!pg)return;cp=pg.peserta||[];if(c&&!cp.includes(uid))cp.push(uid);else if(!c)cp=cp.filter(x=>x!==uid);pg.peserta=cp}else if(tempAbsensiProgram){cp=tempAbsensiProgram.peserta||[];if(c&&!cp.includes(uid))cp.push(uid);else if(!c)cp=cp.filter(x=>x!==uid);tempAbsensiProgram.peserta=cp}
-updatePesertaCounter()}
+
+// 🆕 DIPERBARUI: Menangani format objek peserta saat filter
+function getFilteredPesertaForModal(){
+    const sv=norm(document.getElementById('pesertaSearch').value);
+    let bl=dataList;
+    if(pesertaModalContext==='add'&&editingPesertaProgramId){
+        const pg=absensiProgramList.find(p=>p.id===editingPesertaProgramId);
+        if(pg){
+            const cps=new Set((pg.peserta||[]).map(x => typeof x === 'string' ? x : x.id));
+            bl=dataList.filter(u=>!cps.has(u.id))
+        }
+    }
+    return bl.filter(p=>!sv||norm(p.nama).includes(sv)||norm(p.jenjang).includes(sv)||norm(p.username).includes(sv)||norm(p.kodeAkses).includes(sv))
+}
+
+// 🆕 DIPERBARUI: Menangani format objek peserta saat render checklist
+function renderPesertaChecklist(){
+    const l=document.getElementById('pesertaList');
+    if(!dataList.length){l.innerHTML='<div class="empty">Belum ada data pengguna.</div>';return}
+    const f=getFilteredPesertaForModal();
+    if(!f.length){l.innerHTML='<div class="empty">'+(pesertaModalContext==='add'?'✅ Semua pengguna sudah menjadi peserta.':'Tidak ada yang cocok.')+'</div>';updatePesertaCounter();return}
+    let cp=[];
+    if((pesertaModalContext==='edit'||pesertaModalContext==='add')&&editingPesertaProgramId){
+        const pg=absensiProgramList.find(p=>p.id===editingPesertaProgramId);
+        if(pg) cp = (pg.peserta||[]).map(x => typeof x === 'string' ? x : x.id);
+    } else if(tempAbsensiProgram) {
+        cp = (tempAbsensiProgram.peserta||[]).map(x => typeof x === 'string' ? x : x.id);
+    }
+    l.innerHTML=f.map(p=>{
+        const ic=cp.includes(p.id);
+        return'<label style="display:flex;align-items:center;padding:10px 12px;border-radius:8px;cursor:pointer;"><input type="checkbox" value="'+p.id+'" '+(ic?'checked':'')+' onchange="togglePesertaItem(\''+p.id+'\', this.checked)" style="margin-right:12px;width:16px;height:16px;cursor:pointer;accent-color:#4a90e2;"><div style="flex:1;"><div style="font-weight:700;color:#fff;">'+esc(p.nama)+'</div><div style="font-size:12px;color:rgba(255,255,255,.6);">'+esc(p.jenjang)+' • @'+esc(p.username||'-')+'</div></div></label>'
+    }).join('');
+    updatePesertaCounter()
+}
+
+// 🆕 DIPERBARUI: Menyimpan tanggalBergabung presisi saat menambah peserta
+function togglePesertaItem(uid,c){
+    let cp;
+    const nowIso = new Date().toISOString();
+    if((pesertaModalContext==='edit'||pesertaModalContext==='add')&&editingPesertaProgramId){
+        const pg=absensiProgramList.find(p=>p.id===editingPesertaProgramId);
+        if(!pg)return;
+        cp = (pg.peserta||[]).map(x => typeof x === 'string' ? { id: x, tanggalBergabung: pg.tanggalDibuat ? pg.tanggalDibuat + 'T00:00:00' : nowIso } : x);
+        const exists = cp.some(x => x.id === uid);
+        if(c && !exists) cp.push({ id: uid, tanggalBergabung: nowIso });
+        else if(!c) cp = cp.filter(x => x.id !== uid);
+        pg.peserta = cp;
+    } else if(tempAbsensiProgram){
+        cp = (tempAbsensiProgram.peserta||[]).map(x => typeof x === 'string' ? { id: x, tanggalBergabung: tempAbsensiProgram.tanggalDibuat + 'T00:00:00' } : x);
+        const exists = cp.some(x => x.id === uid);
+        if(c && !exists) cp.push({ id: uid, tanggalBergabung: nowIso });
+        else if(!c) cp = cp.filter(x => x.id !== uid);
+        tempAbsensiProgram.peserta = cp;
+    }
+    updatePesertaCounter();
+}
+
 function pilihSemuaFiltered(){getFilteredPesertaForModal().forEach(p=>togglePesertaItem(p.id,true));renderPesertaChecklist()}
-function batalPilihSemua(){if((pesertaModalContext==='edit'||pesertaModalContext==='add')&&editingPesertaProgramId){const pg=absensiProgramList.find(p=>p.id===editingPesertaProgramId);if(pg){if(pesertaModalContext==='add'){showToast('Tidak ada peserta untuk dibatalkan','#f0ad4e');return}pg.peserta=[]}}else if(tempAbsensiProgram)tempAbsensiProgram.peserta=[];renderPesertaChecklist()}
-function updatePesertaCounter(){let cp=[];if((pesertaModalContext==='edit'||pesertaModalContext==='add')&&editingPesertaProgramId){const pg=absensiProgramList.find(p=>p.id===editingPesertaProgramId);if(pg)cp=pg.peserta||[]}else if(tempAbsensiProgram)cp=tempAbsensiProgram.peserta||[];document.getElementById('pesertaCounter').textContent=cp.length}
-function simpanPesertaAbsensi(){let cp=[];if((pesertaModalContext==='edit'||pesertaModalContext==='add')&&editingPesertaProgramId){const pg=absensiProgramList.find(p=>p.id===editingPesertaProgramId);if(pg)cp=pg.peserta||[]}else if(tempAbsensiProgram)cp=tempAbsensiProgram.peserta||[];if(!cp.length){alert('Pilih minimal 1 peserta!');return}
-if(pesertaModalContext==='edit'||pesertaModalContext==='add'){syncPesertaToEntri(editingPesertaProgramId);saveData();closePesertaModal();renderAbsensiList();showToast('✅ Peserta berhasil diupdate!')}else{absensiProgramList.push(tempAbsensiProgram);counterAbsensiProgram++;saveData();const c=syncEntri();const th=getTodayHari();const iat=tempAbsensiProgram.hariWajib.includes(th);const na=getNextActiveDate(tempAbsensiProgram);renderAbsensiList();closePesertaModal();hideAbsensiForm();let m='✅ Absensi berhasil dibuat!';if(iat&&c>0)m+=' ✨ '+c+' entri aktif hari ini.';else if(!iat&&na){if(na.daysFromNow===0)m+=' ✨ Aktif hari ini.';else m+=' 📅 Aktif berikutnya: '+na.hari+' ('+na.daysFromNow+' hari lagi)'}
-showToast(m)}}
+function batalPilihSemua(){
+    if((pesertaModalContext==='edit'||pesertaModalContext==='add')&&editingPesertaProgramId){
+        const pg=absensiProgramList.find(p=>p.id===editingPesertaProgramId);
+        if(pg){
+            if(pesertaModalContext==='add'){showToast('Tidak ada peserta untuk dibatalkan','#f0ad4e');return}
+            pg.peserta=[]
+        }
+    }else if(tempAbsensiProgram)tempAbsensiProgram.peserta=[];
+    renderPesertaChecklist()
+}
+
+function updatePesertaCounter(){
+    let cp=[];
+    if((pesertaModalContext==='edit'||pesertaModalContext==='add')&&editingPesertaProgramId){
+        const pg=absensiProgramList.find(p=>p.id===editingPesertaProgramId);
+        if(pg) cp = pg.peserta || [];
+    } else if(tempAbsensiProgram) {
+        cp = tempAbsensiProgram.peserta || [];
+    }
+    document.getElementById('pesertaCounter').textContent = cp.length;
+}
+
+function simpanPesertaAbsensi(){
+    let cp=[];
+    if((pesertaModalContext==='edit'||pesertaModalContext==='add')&&editingPesertaProgramId){
+        const pg=absensiProgramList.find(p=>p.id===editingPesertaProgramId);
+        if(pg) cp = pg.peserta || [];
+    } else if(tempAbsensiProgram) {
+        cp = tempAbsensiProgram.peserta || [];
+    }
+    if(!cp.length){alert('Pilih minimal 1 peserta!');return}
+    
+    if(pesertaModalContext==='edit'||pesertaModalContext==='add'){
+        syncPesertaToEntri(editingPesertaProgramId);
+        saveData();
+        closePesertaModal();
+        renderAbsensiList();
+        showToast('✅ Peserta berhasil diupdate!')
+    } else {
+        absensiProgramList.push(tempAbsensiProgram);
+        counterAbsensiProgram++;
+        saveData();
+        const c=syncEntri();
+        const th=getTodayHari();
+        const iat=tempAbsensiProgram.hariWajib.includes(th);
+        const na=getNextActiveDate(tempAbsensiProgram);
+        renderAbsensiList();
+        closePesertaModal();
+        hideAbsensiForm();
+        let m='✅ Absensi berhasil dibuat!';
+        if(iat&&c>0)m+=' ✨ '+c+' entri aktif hari ini.';
+        else if(!iat&&na){
+            if(na.daysFromNow===0)m+=' ✨ Aktif hari ini.';
+            else m+=' 📅 Aktif berikutnya: '+na.hari+' ('+na.daysFromNow+' hari lagi)'
+        }
+        showToast(m)
+    }
+}
 
 function togglePesertaDropdown(pid){const p=document.getElementById('peserta-dropdown-'+pid),b=document.getElementById('btn-dropdown-'+pid);if(!p||!b)return;if(p.classList.contains('show')){p.classList.remove('show');b.classList.remove('active');expandedPesertaDropdownId=null}else{if(expandedPesertaDropdownId&&expandedPesertaDropdownId!==pid){const op=document.getElementById('peserta-dropdown-'+expandedPesertaDropdownId),ob=document.getElementById('btn-dropdown-'+expandedPesertaDropdownId);if(op)op.classList.remove('show');if(ob)ob.classList.remove('active')}
 p.classList.add('show');b.classList.add('active');expandedPesertaDropdownId=pid;renderPesertaDropdownList(pid);setTimeout(()=>{const si=document.getElementById('peserta-dropdown-search-'+pid);if(si)si.focus()},100)}}
-function renderPesertaDropdownList(pid){const le=document.getElementById('peserta-dropdown-list-'+pid);if(!le)return;const pg=absensiProgramList.find(p=>p.id===pid);if(!pg)return;const cp=pg.peserta||[];const si=document.getElementById('peserta-dropdown-search-'+pid);const sv=si?norm(si.value):'';const ru=cp.map(uid=>dataList.find(u=>u.id===uid)).filter(Boolean);const f=ru.filter(u=>!sv||norm(u.nama).includes(sv)||norm(u.jenjang).includes(sv)||norm(u.username).includes(sv));if(!f.length){le.innerHTML='<div class="peserta-dropdown-empty">'+(cp.length===0?'Belum ada peserta. Klik "+ Tambah Peserta".':'Tidak ada yang cocok.')+'</div>';return}
-le.innerHTML=f.map(u=>'<label style="display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:6px;cursor:pointer;"><input type="checkbox" checked onchange="onDropdownPesertaUncheck(\''+pid+'\', \''+u.id+'\', this)" style="width:16px;height:16px;cursor:pointer;accent-color:#17a2b8;"><div style="flex:1;min-width:0;"><div style="font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">'+esc(u.nama)+'</div><div style="font-size:11px;color:rgba(255,255,255,.6);">'+esc(u.jenjang)+' • @'+esc(u.username||'-')+'</div></div></label>').join('')}
-function onDropdownPesertaUncheck(pid,uid,ce){const pg=absensiProgramList.find(p=>p.id===pid);if(!pg)return;const u=dataList.find(x=>x.id===uid);const un=u?u.nama:uid;if(!confirm('Hapus "'+un+'" dari peserta?')){ce.checked=true;return}
-pg.peserta=(pg.peserta||[]).filter(x=>x!==uid);syncPesertaToEntri(pid);saveData();const ce2=document.getElementById('dropdown-count-'+pid);if(ce2)ce2.textContent=pg.peserta.length;renderPesertaDropdownList(pid);showToast('🗑️ '+un+' dihapus','#d9534f')}
+
+function renderPesertaDropdownList(pid){
+    const le=document.getElementById('peserta-dropdown-list-'+pid);
+    if(!le)return;
+    const pg=absensiProgramList.find(p=>p.id===pid);
+    if(!pg)return;
+    const cp=(pg.peserta||[]).map(x => typeof x === 'string' ? x : x.id);
+    const si=document.getElementById('peserta-dropdown-search-'+pid);
+    const sv=si?norm(si.value):'';
+    const ru=cp.map(uid=>dataList.find(u=>u.id===uid)).filter(Boolean);
+    const f=ru.filter(u=>!sv||norm(u.nama).includes(sv)||norm(u.jenjang).includes(sv)||norm(u.username).includes(sv));
+    if(!f.length){le.innerHTML='<div class="peserta-dropdown-empty">'+(cp.length===0?'Belum ada peserta. Klik "+ Tambah Peserta".':'Tidak ada yang cocok.')+'</div>';return}
+    le.innerHTML=f.map(u=>'<label style="display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:6px;cursor:pointer;"><input type="checkbox" checked onchange="onDropdownPesertaUncheck(\''+pid+'\', \''+u.id+'\', this)" style="width:16px;height:16px;cursor:pointer;accent-color:#17a2b8;"><div style="flex:1;min-width:0;"><div style="font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">'+esc(u.nama)+'</div><div style="font-size:11px;color:rgba(255,255,255,.6);">'+esc(u.jenjang)+' • @'+esc(u.username||'-')+'</div></div></label>').join('')
+}
+
+// 🆕 DIPERBARUI: Menangani format objek peserta saat hapus dari dropdown
+function onDropdownPesertaUncheck(pid,uid,ce){
+    const pg=absensiProgramList.find(p=>p.id===pid);
+    if(!pg)return;
+    const u=dataList.find(x=>x.id===uid);
+    const un=u?u.nama:uid;
+    if(!confirm('Hapus "'+un+'" dari peserta?')){ce.checked=true;return}
+    const nowIso = new Date().toISOString();
+    pg.peserta = (pg.peserta||[]).map(x => typeof x === 'string' ? { id: x, tanggalBergabung: pg.tanggalDibuat ? pg.tanggalDibuat + 'T00:00:00' : nowIso } : x);
+    pg.peserta = pg.peserta.filter(x => x.id !== uid);
+    syncPesertaToEntri(pid);
+    saveData();
+    const ce2=document.getElementById('dropdown-count-'+pid);
+    if(ce2)ce2.textContent=pg.peserta.length;
+    renderPesertaDropdownList(pid);
+    showToast('🗑️ '+un+' dihapus','#d9534f')
+}
+
 function openAddPesertaModal(pid){const pg=absensiProgramList.find(p=>p.id===pid);if(!pg){alert('Program tidak ditemukan!');return}
 if(!dataList.length){alert('Belum ada data pengguna!');return}
 if((pg.peserta||[]).length>=dataList.length){showToast('✅ Semua sudah menjadi peserta!','#f0ad4e');return}
@@ -745,9 +963,13 @@ function saveInlineEdit(){if(!editingAbsensiInlineId)return;const pid=editingAbs
 const n=ne.value.trim();if(!n){alert('Nama wajib diisi!');return}
 const hw=Array.from(document.querySelectorAll('#inlineHariGrid-'+pid+' input:checked')).map(cb=>cb.value);if(!hw.length){alert('Pilih minimal 1 hari!');return}
 const tak=ta?ta.checked:false;const wmv=wm.value||'00:00';const wsv=ws.value||'23:59';addSyncLog('info',`💾 Edit absensi: "${n}" (${wmv}-${wsv})`);a.nama=n;a.hariWajib=hw;a.waktuMulai=wmv;a.waktuSelesai=wsv;a.telatAktif=tak;a.telatDari=tak&&td?td.value:null;a.telatSampai=tak&&ts?ts.value:null;regenerateEntri(pid);syncEntri();editingAbsensiInlineId=null;expandedPesertaDropdownId=null;isUserEditing=false;saveData();renderAbsensiList();showToast('✅ Absensi diupdate! "'+n+'" | Jam: '+wmv+' - '+wsv)}
+
+function regenerateEntri(aid){const a=absensiProgramList.find(p=>p.id===aid);if(!a)return;const ts=getTodayStr();const td=parseLocalDate(ts);absensiList.forEach(e=>{if(e.absensiProgramId===aid){e.peserta=(a.peserta||[]).map(x => typeof x === 'string' ? x : x.id);e.waktuMulai=a.waktuMulai;e.waktuSelesai=a.waktuSelesai;e.telatAktif=a.telatAktif;e.telatDari=a.telatDari;e.telatSampai=a.telatSampai;if(!e.pesertaJoinDate)e.pesertaJoinDate={};const ed=parseLocalDate(e.tanggal);(a.peserta||[]).forEach(pesertaObj => {const uid = typeof pesertaObj === 'string' ? pesertaObj : pesertaObj.id; const joinTime = typeof pesertaObj === 'string' ? (ed < td ? ts : e.tanggal) : pesertaObj.tanggalBergabung; if(!e.pesertaJoinDate[uid]) e.pesertaJoinDate[uid] = joinTime; });Object.keys(e.pesertaJoinDate).forEach(uid=>{const pObj=(a.peserta||[]).find(x=>(typeof x==='string'?x:x.id)===uid);if(!pObj)delete e.pesertaJoinDate[uid]})}})}
+
 function cancelInlineEdit(){editingAbsensiInlineId=null;expandedPesertaDropdownId=null;isUserEditing=false;renderAbsensiList()}
 function deleteAbsensiProgram(id){if(!confirm('Yakin ingin menghapus absensi ini?'))return;absensiProgramList=absensiProgramList.filter(p=>p.id!==id);absensiList=absensiList.filter(a=>a.absensiProgramId!==id);if(editingAbsensiInlineId===id){editingAbsensiInlineId=null;expandedPesertaDropdownId=null;isUserEditing=false}
 saveData();renderAbsensiList();showToast('Absensi dihapus!','#d9534f')}
+
 function renderAbsensiList(){document.getElementById('absensiCountBadge').textContent=absensiProgramList.length;const el=document.getElementById('absensiListContainer');if(!absensiProgramList.length){el.innerHTML='<div class="empty">Belum ada absensi.</div>';return}
 el.innerHTML='<div class="absensi-list">'+absensiProgramList.map(p=>{const hc=HARI_LIST.map(h=>'<span class="day-chip '+(p.hariWajib.includes(h)?'active':'inactive')+'">'+h.substring(0,3)+'</span>').join('');const ie=editingAbsensiInlineId===p.id;const dt=p.tanggalDibuat?formatTanggalShort(p.tanggalDibuat):'-';const pk=(p.peserta||[]).length;const wm=p.waktuMulai||'00:00';const ws=p.waktuSelesai||'23:59';const td=p.telatDari||'08:00';const tsp=p.telatSampai||'08:15';const ta=!!p.telatAktif;const pid=p.id;return'<div class="absensi-item '+(ie?'expanded':'')+'" id="absensi-item-'+pid+'"><div class="absensi-main"><div class="absensi-info"><div class="absensi-name"><span>'+esc(p.nama)+'</span></div><div class="absensi-days">'+hc+'</div><div class="absensi-meta"><span>📅 Dibuat: '+dt+'</span><span>⏰ '+wm+' - '+ws+'</span><span>👥 '+pk+' peserta</span>'+(ta?'<span>⚠ Batas Telat: '+tsp+'</span>':'')+'</div></div><div class="absensi-actions"><button class="btn-edit-abs '+(ie?'active':'')+'" onclick="toggleEditAbsensi(\''+pid+'\')">'+(ie?'✕ Tutup':'✏️ Edit')+'</button><button class="btn-del-abs" onclick="deleteAbsensiProgram(\''+pid+'\')">🗑️ Hapus</button></div></div><div class="absensi-edit-panel"><h4>✏️ Edit Absensi</h4><div class="form-group"><label>Nama Absensi</label><input type="text" id="inlineEditNama-'+pid+'" value="'+esc(p.nama)+'"></div><div class="inline-form-row" style="background:rgba(255,255,255,.04);padding:14px;border-radius:10px;margin-bottom:12px;"><div class="form-group"><label>⏰ Waktu Mulai</label><input type="time" id="inlineEditWaktuMulai-'+pid+'" value="'+esc(wm)+'"></div><div class="form-group"><label>⏰ Waktu Selesai</label><input type="time" id="inlineEditWaktuSelesai-'+pid+'" value="'+esc(ws)+'"></div></div><div class="form-group"><label>📅 Hari Wajib</label><div class="inline-hari-grid" id="inlineHariGrid-'+pid+'"></div></div><div class="inline-telat-toggle '+(ta?'active':'')+'" id="inlineTelatToggle-'+pid+'"><input type="checkbox" id="inlineEditTelatAktif-'+pid+'" '+(ta?'checked':'')+' onchange="toggleInlineTelatForm()"><label for="inlineEditTelatAktif-'+pid+'">⏰ Toleransi Telat</label></div><div class="inline-telat-form '+(ta?'show':'')+'" id="inlineTelatForm-'+pid+'"><div class="inline-form-row"><div class="form-group"><label>Dari Jam</label><input type="time" id="inlineEditTelatDari-'+pid+'" value="'+esc(td)+'"></div><div class="form-group"><label>Sampai Jam</label><input type="time" id="inlineEditTelatSampai-'+pid+'" value="'+esc(tsp)+'"></div></div></div><div class="inline-peserta-section"><div class="inline-peserta-header"><h5>👥 Peserta</h5><div class="inline-peserta-buttons"><button type="button" class="btn-dropdown-peserta" id="btn-dropdown-'+pid+'" onclick="togglePesertaDropdown(\''+pid+'\')"><span>📋 Daftar Peserta</span><span class="count-badge" id="dropdown-count-'+pid+'">'+pk+'</span><span>▼</span></button><button type="button" class="btn-add-peserta" data-programid="'+pid+'" onclick="openAddPesertaModal(\''+pid+'\')">➕ Tambah Peserta</button></div></div><div class="peserta-dropdown-panel" id="peserta-dropdown-'+pid+'"><div class="peserta-dropdown-search"><input type="text" id="peserta-dropdown-search-'+pid+'" placeholder="Cari..." oninput="renderPesertaDropdownList(\''+pid+'\')"></div><div class="peserta-dropdown-list" id="peserta-dropdown-list-'+pid+'"></div></div></div><div class="inline-actions"><button style="background:rgba(108,117,125,.6);" onclick="cancelInlineEdit()">Batal</button><button style="background:rgba(40,167,69,.7);" onclick="saveInlineEdit()">💾 Simpan</button></div></div></div>'}).join('')+'</div>';absensiProgramList.forEach(p=>{if(editingAbsensiInlineId===p.id)renderInlineHariGrid(p.id,p.hariWajib)})}
 
