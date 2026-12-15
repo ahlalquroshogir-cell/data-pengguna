@@ -39,9 +39,13 @@ body{font-family:'Segoe UI',-apple-system,BlinkMacSystemFont,sans-serif;color:#e
 .btn-secondary{background:linear-gradient(135deg,rgba(108,117,125,.6) 0%,rgba(84,91,98,.5) 100%);border-color:rgba(108,117,125,.4)}
 .btn-primary{background:linear-gradient(135deg,rgba(74,144,226,.7) 0%,rgba(53,122,184,.6) 100%);border-color:rgba(74,144,226,.5)}
 .btn-bulk{background:linear-gradient(135deg,rgba(23,162,184,.7) 0%,rgba(19,132,150,.6) 100%);border-color:rgba(23,162,184,.5)}
-.btn-bulk:disabled,.btn-bulk-qr:disabled,.btn-bulk-card:disabled{background:rgba(108,117,125,.3);cursor:not-allowed;opacity:.5}
+.btn-bulk:disabled,.btn-bulk-qr:disabled,.btn-bulk-card:disabled,.btn-bulk-delete:disabled{background:rgba(108,117,125,.3);cursor:not-allowed;opacity:.5}
 .btn-bulk-qr{background:linear-gradient(135deg,rgba(111,66,193,.7) 0%,rgba(90,50,163,.6) 100%);border-color:rgba(111,66,193,.5)}
 .btn-bulk-card{background:linear-gradient(135deg,rgba(232,62,140,.7) 0%,rgba(194,24,91,.6) 100%);border-color:rgba(232,62,140,.5)}
+/* 🆕 TOMBOL HAPUS MASSAL */
+.btn-bulk-delete{background:linear-gradient(135deg,rgba(217,83,79,.7) 0%,rgba(201,48,44,.6) 100%);border-color:rgba(217,83,79,.5);display:none;}
+.btn-bulk-delete:hover:not(:disabled){background:linear-gradient(135deg,rgba(217,83,79,.9) 0%,rgba(201,48,44,.8) 100%);}
+
 .btn-download-data{background:linear-gradient(135deg,rgba(32,201,151,.75) 0%,rgba(11,148,136,.65) 100%);border-color:rgba(32,201,151,.5)}
 .btn-download-data:hover{background:linear-gradient(135deg,rgba(32,201,151,.9) 0%,rgba(11,148,136,.8) 100%)}
 .file-label{background:linear-gradient(135deg,rgba(23,162,184,.7) 0%,rgba(19,132,150,.6) 100%);border-color:rgba(23,162,184,.5)}
@@ -140,7 +144,20 @@ code.kode{background:rgba(111,66,193,.2);padding:3px 8px;border-radius:6px;color
     padding: 6px 14px;
     font-size: 12px;
     white-space: nowrap;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(255,255,255,0.1);
 }
+.bulk-clear {
+    background: none;
+    border: none;
+    color: rgba(255,255,255,0.6);
+    cursor: pointer;
+    font-size: 14px;
+    padding: 0 4px;
+}
+.bulk-clear:hover { color: #fff; }
 /* ====================================== */
 
 .modal-overlay{position:fixed;inset:0;background:rgba(5,8,20,.7);backdrop-filter:blur(12px);display:flex;justify-content:center;align-items:center;z-index:1000;opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s;padding:30px}
@@ -342,7 +359,13 @@ code.kode{background:rgba(111,66,193,.2);padding:3px 8px;border-radius:6px;color
 <button type="button" class="btn btn-bulk-qr" id="bulkQrBtn" onclick="downloadBulkQr()" disabled>📥 Download QR</button>
 <button type="button" class="btn btn-bulk-card" id="bulkCardBtn" onclick="downloadBulkCard()" disabled>🖼️ Cetak Kartu</button>
 <button type="button" class="btn btn-bulk" id="bulkMoveBtn" onclick="openBulkMoveModal()" disabled>📚 Pindah Kelas</button>
-<div class="bulk-info" id="bulkInfo" style="display:none;"><span class="count" id="bulkCount">0</span><span>terpilih</span><button type="button" class="bulk-clear" onclick="clearSelection()">✕</button></div>
+<!-- 🆕 TOMBOL HAPUS MASSAL -->
+<button type="button" class="btn btn-bulk-delete" id="bulkDeleteBtn" onclick="openBulkDeleteModal()" disabled>🗑️ Hapus Terpilih</button>
+
+<div class="bulk-info" id="bulkInfo" style="display:none;">
+    <span class="count" id="bulkCount">0</span><span>terpilih</span>
+    <button type="button" class="bulk-clear" onclick="clearSelection()">✕</button>
+</div>
 </div>
 
 <div class="table-scroll">
@@ -481,6 +504,28 @@ code.kode{background:rgba(111,66,193,.2);padding:3px 8px;border-radius:6px;color
 </div>
 </div>
 
+<!-- 🆕 MODAL HAPUS MASSAL DENGAN VERIFIKASI KODE -->
+<div class="modal-overlay" id="bulkDeleteModal">
+<div class="modal-box" style="max-width:450px;">
+    <div class="modal-header warning"><h3>⚠️ Konfirmasi Hapus Massal</h3><button type="button" class="modal-close" onclick="closeBulkDeleteModal()">✕</button></div>
+    <div class="modal-body">
+        <div class="bulk-info-box">
+            Anda akan menghapus <strong id="bulkDeleteCount">0</strong> pengguna secara permanen. Tindakan ini tidak dapat dibatalkan dan akan menghapus data absensi terkait.
+        </div>
+        <div style="text-align:center; margin: 24px 0;">
+            <p style="font-size:13px; color:rgba(255,255,255,.7); margin-bottom:12px;">Ketik kode verifikasi di bawah ini untuk melanjutkan:</p>
+            <div id="deleteVerificationCode" style="font-family:monospace; font-size:32px; font-weight:700; color:#ffd89a; letter-spacing:6px; margin-bottom:20px; user-select:all; background:rgba(255,255,255,0.05); padding:12px; border-radius:8px; border:1px dashed rgba(255,255,255,0.2);"></div>
+            <input type="text" id="deleteVerificationInput" placeholder="Ketik 6 karakter di sini" style="width:100%; padding:14px; background:rgba(255,255,255,.08); border:2px solid rgba(255,255,255,.15); border-radius:10px; font-size:18px; color:#fff; text-align:center; text-transform:uppercase; letter-spacing:4px; font-weight:700;" maxlength="6" oninput="this.value = this.value.toUpperCase().replace(/[^A-Z0-9]/g, '')">
+            <p id="deleteErrorMsg" style="color:#ff9a97; font-size:13px; margin-top:8px; display:none;">❌ Kode verifikasi salah!</p>
+        </div>
+    </div>
+    <div class="modal-footer">
+        <button type="button" class="btn-form btn-secondary" onclick="closeBulkDeleteModal()">Batal</button>
+        <button type="button" class="btn-form btn-primary" onclick="confirmBulkDelete()" style="background:linear-gradient(135deg,rgba(217,83,79,.7) 0%,rgba(201,48,44,.6) 100%);border-color:rgba(217,83,79,.5);">Hapus Permanen</button>
+    </div>
+</div>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <!-- SYNC MONITOR (Default Minimized) -->
@@ -526,6 +571,9 @@ let isLocalUpdate=false,localUpdateTimestamp=0,lastKnownServerTimestamp=0;
 let localDataVersion=0,lastSavedVersion=0,syncInProgress=false;
 let syncLog=[],syncMonitorMinimized=true,lastSyncTime=null;
 
+// 🆕 VARIABEL UNTUK VERIFIKASI HAPUS MASSAL
+let currentDeleteCode = '';
+
 const HARI_LIST=['Senin','Selasa','Rabu','Kamis','Jumat','Sabtu','Minggu'];
 const HARI_MAP={0:'Minggu',1:'Senin',2:'Selasa',3:'Rabu',4:'Kamis',5:'Jumat',6:'Sabtu'};
 const BULAN_SINGKAT=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
@@ -545,6 +593,16 @@ function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&l
 function sanitizeFilename(n){return String(n||'user').replace(/[\\/:*?"<>|]/g,'_').replace(/\s+/g,' ').trim().substring(0,100)}
 function showToast(m,c){c=c||'#28a745';const t=document.getElementById('toast');t.textContent=m;t.style.background=c;t.style.display='block';clearTimeout(t._tm);t._tm=setTimeout(()=>t.style.display='none',3500)}
 function generateUsername(n){let b=norm(n).replace(/[^a-z0-9]/g,'').slice(0,12)||'user';let u=b,i=1;while(isUsernameExist(u)){u=b+i;i++}return u}
+
+// 🆕 GENERATE KODE ACAK 6 KARAKTER
+function generateRandomCode(length) {
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // Menghindari karakter yang mirip (I, 1, O, 0)
+    let result = '';
+    for (let i = 0; i < length; i++) {
+        result += chars.charAt(Math.floor(Math.random() * chars.length));
+    }
+    return result;
+}
 
 // ============ DOWNLOAD DATA PENGGUNA (EXCEL) ============
 function downloadUserData(){
@@ -729,8 +787,42 @@ function updateJenjangFilter(){const s=document.getElementById('filterJenjangPen
 function toggleSelectAll(){const c=document.getElementById('selectAll').checked;const f=getFilteredDataList();if(c)f.forEach(u=>selectedUsers.add(u.id));else f.forEach(u=>selectedUsers.delete(u.id));renderList();updateBulkUI()}
 function toggleSelectUser(id){selectedUsers.has(id)?selectedUsers.delete(id):selectedUsers.add(id);renderList();updateBulkUI()}
 function clearSelection(){selectedUsers.clear();document.getElementById('selectAll').checked=false;renderList();updateBulkUI()}
-function updateBulkUI(){const c=selectedUsers.size;const bi=document.getElementById('bulkInfo'),bm=document.getElementById('bulkMoveBtn'),bq=document.getElementById('bulkQrBtn'),bc=document.getElementById('bulkCardBtn'),bn=document.getElementById('bulkCount');if(c>0){bi.style.display='flex';bn.textContent=c;bm.disabled=false;bq.disabled=false;bc.disabled=false}else{bi.style.display='none';bm.disabled=true;bq.disabled=true;bc.disabled=true}
-const f=getFilteredDataList();document.getElementById('selectAll').checked=f.length>0&&f.every(u=>selectedUsers.has(u.id))}
+
+// 🆕 DIPERBARUI: Update UI Bulk termasuk tombol hapus
+function updateBulkUI(){
+    const c = selectedUsers.size;
+    const bi = document.getElementById('bulkInfo');
+    const bm = document.getElementById('bulkMoveBtn');
+    const bq = document.getElementById('bulkQrBtn');
+    const bc = document.getElementById('bulkCardBtn');
+    const bd = document.getElementById('bulkDeleteBtn');
+    const bn = document.getElementById('bulkCount');
+    
+    if (c > 0) {
+        bi.style.display = 'flex';
+        bn.textContent = c;
+        bm.disabled = false;
+        bq.disabled = false;
+        bc.disabled = false;
+        // 🆕 Tampilkan tombol hapus jika lebih dari 1 dipilih (sesuai permintaan)
+        if (bd) {
+            bd.style.display = 'inline-flex';
+            bd.disabled = c <= 1; 
+        }
+    } else {
+        bi.style.display = 'none';
+        bm.disabled = true;
+        bq.disabled = true;
+        bc.disabled = true;
+        if (bd) {
+            bd.style.display = 'none';
+            bd.disabled = true;
+        }
+    }
+    const f=getFilteredDataList();
+    document.getElementById('selectAll').checked=f.length>0&&f.every(u=>selectedUsers.has(u.id))
+}
+
 function togglePassword(uid){shownPasswords.has(uid)?shownPasswords.delete(uid):shownPasswords.add(uid);renderList()}
 function renderList(){document.getElementById('countBadge').textContent=dataList.length;const el=document.getElementById('dataList');const f=getFilteredDataList();if(!dataList.length){el.innerHTML='<tr><td colspan="8" class="empty">Belum ada data.</td></tr>';updateBulkUI();return}
 if(!f.length){el.innerHTML='<tr><td colspan="8" class="empty">Tidak ada yang cocok.</td></tr>';updateBulkUI();return}
@@ -776,6 +868,74 @@ function closeBulkMoveModal(){document.getElementById('bulkMoveModal').classList
 function konfirmasiBulkMove(){const nj=document.getElementById('bulkNewJenjang').value.trim();if(!nj){alert('Jenjang baru wajib diisi!');return}
 let m=0,s=0;dataList.forEach(u=>{if(!selectedUsers.has(u.id))return;if(u.jenjang===nj){s++;return}u.jenjang=nj;m++});saveData();closeBulkMoveModal();clearSelection();renderList();updateJenjangFilter();let msg='';if(m>0)msg+=m+' pengguna dipindahkan ke "'+nj+'".';if(s>0)msg+=' '+s+' sudah di jenjang tersebut.';showToast(msg.trim())}
 document.getElementById('bulkMoveModal').addEventListener('click',e=>{if(e.target.id==='bulkMoveModal')closeBulkMoveModal()});
+
+// 🆕 FUNGSI HAPUS MASSAL DENGAN VERIFIKASI
+function openBulkDeleteModal() {
+    const c = selectedUsers.size;
+    if (c <= 1) {
+        showToast('⚠️ Pilih minimal 2 pengguna untuk hapus massal!', '#f0ad4e');
+        return;
+    }
+    document.getElementById('bulkDeleteCount').textContent = c;
+    currentDeleteCode = generateRandomCode(6);
+    document.getElementById('deleteVerificationCode').textContent = currentDeleteCode;
+    document.getElementById('deleteVerificationInput').value = '';
+    document.getElementById('deleteErrorMsg').style.display = 'none';
+    document.getElementById('deleteVerificationInput').style.borderColor = 'rgba(255,255,255,.15)';
+    
+    document.getElementById('bulkDeleteModal').classList.add('show');
+    document.body.style.overflow = 'hidden';
+    setTimeout(() => document.getElementById('deleteVerificationInput').focus(), 100);
+}
+
+function closeBulkDeleteModal() {
+    document.getElementById('bulkDeleteModal').classList.remove('show');
+    document.body.style.overflow = '';
+    currentDeleteCode = '';
+}
+
+function confirmBulkDelete() {
+    const inputCode = document.getElementById('deleteVerificationInput').value.trim();
+    if (inputCode !== currentDeleteCode) {
+        document.getElementById('deleteVerificationInput').style.borderColor = '#d9534f';
+        document.getElementById('deleteErrorMsg').style.display = 'block';
+        showToast('❌ Kode verifikasi salah!', '#d9534f');
+        return;
+    }
+
+    // Lakukan penghapusan massal
+    const idsToDelete = Array.from(selectedUsers);
+    
+    // 1. Hapus dari dataList
+    dataList = dataList.filter(d => !selectedUsers.has(d.id));
+    
+    // 2. Bersihkan dari absensiProgramList dan absensiList
+    absensiProgramList.forEach(p => {
+        p.peserta = (p.peserta || []).filter(x => {
+            const pid = typeof x === 'string' ? x : x.id;
+            return !selectedUsers.has(pid);
+        });
+    });
+    
+    absensiList.forEach(a => {
+        a.peserta = (a.peserta || []).filter(pid => !selectedUsers.has(pid));
+        a.hadir = (a.hadir || []).filter(h => !selectedUsers.has(h.id));
+        if (a.pesertaJoinDate) {
+            idsToDelete.forEach(id => delete a.pesertaJoinDate[id]);
+        }
+    });
+
+    // 3. Reset UI
+    selectedUsers.clear();
+    document.getElementById('selectAll').checked = false;
+    
+    saveData();
+    renderList();
+    renderAbsensiList();
+    updateBulkUI();
+    closeBulkDeleteModal();
+    showToast(`✅ ${idsToDelete.length} pengguna berhasil dihapus permanen!`, '#d9534f');
+}
 
 // ============ ABSENSI FORM ============
 const absensiForm=document.getElementById('absensiForm');const absensiFormContainer=document.getElementById('absensiFormContainer');const toggleAbsensiBtn=document.getElementById('toggleAbsensiBtn');
@@ -977,7 +1137,7 @@ el.innerHTML='<div class="absensi-list">'+absensiProgramList.map(p=>{const hc=HA
 document.querySelectorAll('.tab-btn').forEach(b=>b.addEventListener('click',function(){const tn=this.dataset.tab;document.querySelectorAll('.tab-btn').forEach(x=>x.classList.remove('active'));document.querySelectorAll('.tab-content').forEach(x=>x.classList.remove('active'));this.classList.add('active');document.getElementById('tab-'+tn).classList.add('active')}));
 
 // ============ KEYBOARD ============
-document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(editModal.classList.contains('show'))closeEditModal();if(qrModal.classList.contains('show'))closeQrModal();if(pesertaModal.classList.contains('show'))closePesertaModal();if(duplicateModal.classList.contains('show'))closeDuplicateModal();if(document.getElementById('bulkMoveModal').classList.contains('show'))closeBulkMoveModal()});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(editModal.classList.contains('show'))closeEditModal();if(qrModal.classList.contains('show'))closeQrModal();if(pesertaModal.classList.contains('show'))closePesertaModal();if(duplicateModal.classList.contains('show'))closeDuplicateModal();if(document.getElementById('bulkMoveModal').classList.contains('show'))closeBulkMoveModal();if(document.getElementById('bulkDeleteModal').classList.contains('show'))closeBulkDeleteModal()});
 
 // ============ INIT ============
 loadData();renderHariGrid();document.getElementById('id').value=nextUserId();updateJenjangFilter();renderList();renderAbsensiList();syncEntri();addSyncLog('info','🚀 Aplikasi dimulai');updateSyncMonitorUI();setInterval(updateSyncMonitorUI,5000);setTimeout(()=>{const qs=localStorage.getItem(STORAGE_KEY);if(qs)try{const q=JSON.parse(qs);if(q.length>0){addSyncLog('warn',`🔄 ${q.length} item pending dari sesi sebelumnya`);processSyncQueue()}}catch(e){}},1000);console.log('[INIT] ✅ Panel Pengguna & Absensi dimuat. Tanggal:',getTodayStr(),'| Hari:',getTodayHari());
