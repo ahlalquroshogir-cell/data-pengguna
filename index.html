@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Panel Pengguna & Absensi — FINAL (Fixed UI)</title>
+<title>Panel Pengguna & Absensi — FINAL (Presisi & Terstruktur)</title>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
@@ -87,7 +87,6 @@ tr.selected td{background:rgba(74,144,226,.15)}
 code.kode{background:rgba(111,66,193,.2);padding:3px 8px;border-radius:6px;color:#c9a8ff;font-weight:700;border:1px solid rgba(111,66,193,.3);font-size:12px}
 .toast{position:fixed;top:24px;right:24px;background:linear-gradient(135deg,rgba(40,167,69,.85) 0%,rgba(33,136,56,.75) 100%);color:#fff;padding:14px 24px;border-radius:14px;box-shadow:0 8px 32px rgba(0,0,0,.4);z-index:6000;display:none;max-width:360px;backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.25);font-weight:600;font-size:14px}
 
-/* === FLOATING PILL SEARCH TOOLBAR === */
 .search-toolbar {position: sticky;top: 90px;z-index: 100;display: flex;gap: 10px;margin-bottom: 24px;padding: 10px 16px;background: rgba(10, 14, 26, 0.85);backdrop-filter: blur(16px) saturate(180%);border-radius: 999px;border: 1px solid rgba(255, 255, 255, 0.15);box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.1);align-items: center;flex-wrap: wrap;transition: all 0.3s ease;}
 .search-toolbar .search-box {flex: 1;min-width: 200px;margin-bottom: 0;}
 .search-toolbar .search-box input {background: transparent;border: none;border-bottom: 1px solid rgba(255,255,255,0.2);border-radius: 0;padding: 8px 14px 8px 36px;font-size: 13px;}
@@ -98,112 +97,24 @@ code.kode{background:rgba(111,66,193,.2);padding:3px 8px;border-radius:6px;color
 .bulk-clear {background: none;border: none;color: rgba(255,255,255,0.6);cursor: pointer;font-size: 14px;padding: 0 4px;}
 .bulk-clear:hover { color: #fff; }
 
-/* ====================================== */
-/* 🆕 PERBAIKAN CSS INLINE EDIT & DROPDOWN */
-/* ====================================== */
+.inline-actions {display: flex;gap: 12px;margin-top: 20px;padding-top: 16px;border-top: 1px solid rgba(255, 255, 255, 0.1);justify-content: flex-end;}
+.inline-actions button {padding: 10px 24px;border-radius: 10px;font-weight: 600;font-size: 14px;cursor: pointer;transition: all 0.25s;border: 1px solid transparent;}
+.inline-actions button:first-child {background: rgba(108, 117, 125, 0.6);border-color: rgba(108, 117, 125, 0.4);color: #fff;}
+.inline-actions button:first-child:hover {background: rgba(108, 117, 125, 0.8);transform: translateY(-1px);}
+.inline-actions button:last-child {background: linear-gradient(135deg, rgba(40, 167, 69, 0.8) 0%, rgba(33, 136, 56, 0.7) 100%);border-color: rgba(40, 167, 69, 0.5);color: #fff;box-shadow: 0 4px 12px rgba(40, 167, 69, 0.3);}
+.inline-actions button:last-child:hover {background: linear-gradient(135deg, rgba(40, 167, 69, 1) 0%, rgba(33, 136, 56, 0.9) 100%);transform: translateY(-1px);box-shadow: 0 6px 16px rgba(40, 167, 69, 0.4);}
 
-/* 1. Tombol Simpan & Batal yang Rapi */
-.inline-actions {
-    display: flex;
-    gap: 12px;
-    margin-top: 20px;
-    padding-top: 16px;
-    border-top: 1px solid rgba(255, 255, 255, 0.1);
-    justify-content: flex-end;
-}
-.inline-actions button {
-    padding: 10px 24px;
-    border-radius: 10px;
-    font-weight: 600;
-    font-size: 14px;
-    cursor: pointer;
-    transition: all 0.25s;
-    border: 1px solid transparent;
-}
-.inline-actions button:first-child { /* Batal */
-    background: rgba(108, 117, 125, 0.6);
-    border-color: rgba(108, 117, 125, 0.4);
-    color: #fff;
-}
-.inline-actions button:first-child:hover {
-    background: rgba(108, 117, 125, 0.8);
-    transform: translateY(-1px);
-}
-.inline-actions button:last-child { /* Simpan */
-    background: linear-gradient(135deg, rgba(40, 167, 69, 0.8) 0%, rgba(33, 136, 56, 0.7) 100%);
-    border-color: rgba(40, 167, 69, 0.5);
-    color: #fff;
-    box-shadow: 0 4px 12px rgba(40, 167, 69, 0.3);
-}
-.inline-actions button:last-child:hover {
-    background: linear-gradient(135deg, rgba(40, 167, 69, 1) 0%, rgba(33, 136, 56, 0.9) 100%);
-    transform: translateY(-1px);
-    box-shadow: 0 6px 16px rgba(40, 167, 69, 0.4);
-}
+.peserta-dropdown-search {position: relative;margin-bottom: 12px;}
+.peserta-dropdown-search input {width: 100%;padding: 10px 12px 10px 38px;background: rgba(255, 255, 255, 0.08);border: 1px solid rgba(255, 255, 255, 0.15);border-radius: 10px;font-size: 13px;color: #fff;transition: all 0.2s;}
+.peserta-dropdown-search input:focus {outline: none;background: rgba(255, 255, 255, 0.12);border-color: rgba(74, 144, 226, 0.6);box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.15);}
+.peserta-dropdown-search::before {content: '🔍';position: absolute;left: 12px;top: 50%;transform: translateY(-50%);font-size: 13px;opacity: 0.6;pointer-events: none;}
 
-/* 2. Search Input di Dropdown Peserta yang Lebih Baik */
-.peserta-dropdown-search {
-    position: relative;
-    margin-bottom: 12px;
-}
-.peserta-dropdown-search input {
-    width: 100%;
-    padding: 10px 12px 10px 38px; /* Ruang untuk ikon */
-    background: rgba(255, 255, 255, 0.08);
-    border: 1px solid rgba(255, 255, 255, 0.15);
-    border-radius: 10px;
-    font-size: 13px;
-    color: #fff;
-    transition: all 0.2s;
-}
-.peserta-dropdown-search input:focus {
-    outline: none;
-    background: rgba(255, 255, 255, 0.12);
-    border-color: rgba(74, 144, 226, 0.6);
-    box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.15);
-}
-.peserta-dropdown-search::before {
-    content: '🔍';
-    position: absolute;
-    left: 12px;
-    top: 50%;
-    transform: translateY(-50%);
-    font-size: 13px;
-    opacity: 0.6;
-    pointer-events: none;
-}
-
-/* 3. Tombol Pilih/Batal di dalam Dropdown */
-.dropdown-action-btns {
-    display: flex;
-    gap: 8px;
-    margin-bottom: 12px;
-}
-.dropdown-action-btns button {
-    flex: 1;
-    padding: 8px;
-    border-radius: 8px;
-    font-size: 12px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: all 0.2s;
-    border: 1px solid transparent;
-}
-.btn-select-all {
-    background: rgba(40, 167, 69, 0.2);
-    border-color: rgba(40, 167, 69, 0.4) !important;
-    color: #a8f0b8;
-}
+.dropdown-action-btns {display: flex;gap: 8px;margin-bottom: 12px;}
+.dropdown-action-btns button {flex: 1;padding: 8px;border-radius: 8px;font-size: 12px;font-weight: 600;cursor: pointer;transition: all 0.2s;border: 1px solid transparent;}
+.btn-select-all {background: rgba(40, 167, 69, 0.2);border-color: rgba(40, 167, 69, 0.4) !important;color: #a8f0b8;}
 .btn-select-all:hover { background: rgba(40, 167, 69, 0.3); }
-
-.btn-unselect-all {
-    background: rgba(217, 83, 79, 0.2);
-    border-color: rgba(217, 83, 79, 0.4) !important;
-    color: #ff9a97;
-}
+.btn-unselect-all {background: rgba(217, 83, 79, 0.2);border-color: rgba(217, 83, 79, 0.4) !important;color: #ff9a97;}
 .btn-unselect-all:hover { background: rgba(217, 83, 79, 0.3); }
-
-/* ====================================== */
 
 .modal-overlay{position:fixed;inset:0;background:rgba(5,8,20,.7);backdrop-filter:blur(12px);display:flex;justify-content:center;align-items:center;z-index:1000;opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s;padding:30px}
 .modal-overlay.show{opacity:1;visibility:visible}
@@ -304,7 +215,6 @@ code.kode{background:rgba(111,66,193,.2);padding:3px 8px;border-radius:6px;color
 .bulk-preview-item .bp-to{color:#a8f0b8;font-weight:700;font-size:12px}
 .bulk-info-box{background:rgba(240,173,78,.15);border:1px solid rgba(240,173,78,.4);border-left:4px solid rgba(240,173,78,.8);padding:12px 16px;border-radius:10px;font-size:13px;color:#ffd89a;margin-bottom:14px}
 
-/* SYNC MONITOR */
 .sync-monitor{position:fixed;bottom:20px;right:20px;background:linear-gradient(135deg,rgba(30,40,70,.95) 0%,rgba(20,25,50,.9) 100%);backdrop-filter:blur(20px) saturate(180%);border:1px solid rgba(255,255,255,.2);border-radius:16px;padding:14px 18px;z-index:5000;box-shadow:0 12px 40px rgba(0,0,0,.5);min-width:280px;font-size:12px;color:#fff;transition:all .3s;cursor:pointer}
 .sync-monitor:hover{transform:translateY(-2px)}
 .sync-monitor.minimized{min-width:60px;padding:10px}
@@ -957,7 +867,7 @@ function renderPesertaChecklist(){
 
 function togglePesertaItem(uid,c){
     let cp;
-    const nowIso = new Date().toISOString();
+    const nowIso = new Date().toISOString(); // Presisi milidetik
     if((pesertaModalContext==='edit'||pesertaModalContext==='add')&&editingPesertaProgramId){
         const pg=absensiProgramList.find(p=>p.id===editingPesertaProgramId);
         if(!pg)return;
@@ -1045,63 +955,59 @@ function togglePesertaDropdown(pid){
     }
 }
 
-// 🆕 FUNGSI DROPDOWN YANG DIPERBAIKI (Menampilkan semua user, bukan hanya yang sudah dipilih)
+// 🆕 DROPDOWN HANYA MENAMPILKAN PESERTA YANG SUDAH TERDAFTAR DI PROGRAM
 function renderPesertaDropdownList(pid) {
     const le = document.getElementById('peserta-dropdown-list-' + pid);
     if (!le) return;
     const pg = absensiProgramList.find(p => p.id === pid);
     if (!pg) return;
     
-    const cp = (pg.peserta || []).map(x => typeof x === 'string' ? x : x.id);
+    // Ambil hanya ID peserta yang saat ini ada di program
+    const currentPesertaIds = (pg.peserta || []).map(x => typeof x === 'string' ? x : x.id);
+    
     const si = document.getElementById('peserta-dropdown-search-' + pid);
     const sv = si ? norm(si.value) : '';
     
-    // Tampilkan SEMUA user dari dataList yang match search
-    const f = dataList.filter(u => {
+    // Filter: HARUS ada di program, DAN cocok dengan pencarian (jika ada)
+    const displayList = dataList.filter(u => {
+        if (!currentPesertaIds.includes(u.id)) return false;
         if (!sv) return true;
         return norm(u.nama).includes(sv) || norm(u.jenjang).includes(sv) || norm(u.username).includes(sv);
     });
 
-    if (!f.length) {
-        le.innerHTML = '<div class="peserta-dropdown-empty">Tidak ada peserta yang cocok.</div>';
+    if (!displayList.length) {
+        le.innerHTML = '<div class="peserta-dropdown-empty">Belum ada peserta di program ini.</div>';
         return;
     }
 
-    le.innerHTML = f.map(u => {
-        const isChecked = cp.includes(u.id);
-        return '<label style="display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:6px;cursor:pointer;background:' + (isChecked ? 'rgba(40,167,69,0.15)' : 'transparent') + ';">' +
-            '<input type="checkbox" ' + (isChecked ? 'checked' : '') + ' onchange="onDropdownPesertaChange(\'' + pid + '\', \'' + u.id + '\', this.checked)" style="width:16px;height:16px;cursor:pointer;accent-color:#17a2b8;">' +
-            '<div style="flex:1;min-width:0;">' +
-                '<div style="font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + esc(u.nama) + '</div>' +
-                '<div style="font-size:11px;color:rgba(255,255,255,.6);">' + esc(u.jenjang) + ' • @' + esc(u.username || '-') + '</div>' +
-            '</div>' +
-        '</label>';
+    le.innerHTML = displayList.map(u => {
+        // Checkbox selalu checked karena mereka sudah di program. 
+        // accent-color merah memberi isyarat visual bahwa "uncheck = mengeluarkan"
+        return `<label style="display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:6px;cursor:pointer;background:rgba(40,167,69,0.15);">
+            <input type="checkbox" checked onchange="onDropdownPesertaChange('${pid}', '${u.id}', false)" style="width:16px;height:16px;cursor:pointer;accent-color:#d9534f;">
+            <div style="flex:1;min-width:0;">
+                <div style="font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(u.nama)}</div>
+                <div style="font-size:11px;color:rgba(255,255,255,.6);">${esc(u.jenjang)} • @${esc(u.username || '-')}</div>
+            </div>
+        </label>`;
     }).join('');
     
     updateDropdownCount(pid);
 }
 
-// 🆕 FUNGSI UNTUK MENANGANI PERUBAHAN CHECKBOX DI DROPDOWN
+// 🆕 MENANGANI PENGELUARAN PESERTA DARI DROPDOWN
 function onDropdownPesertaChange(pid, uid, isChecked) {
     const pg = absensiProgramList.find(p => p.id === pid);
     if (!pg) return;
-    const nowIso = new Date().toISOString();
-
-    if (isChecked) {
-        if (!pg.peserta.some(p => (typeof p === 'string' ? p : p.id) === uid)) {
-            pg.peserta.push({ id: uid, tanggalBergabung: nowIso });
-        }
-    } else {
-        pg.peserta = pg.peserta.filter(p => (typeof p === 'string' ? p : p.id) !== uid);
-    }
-
-    syncPesertaToEntri(pid);
-    saveData();
-    updateDropdownCount(pid);
     
-    // Update badge di tombol utama juga
-    const mainBadge = document.getElementById('dropdown-count-' + pid);
-    if(mainBadge) mainBadge.textContent = pg.peserta.length;
+    // Jika isChecked false, berarti user ingin mengeluarkan peserta
+    if (!isChecked) {
+        pg.peserta = pg.peserta.filter(p => (typeof p === 'string' ? p : p.id) !== uid);
+        syncPesertaToEntri(pid);
+        saveData();
+        renderPesertaDropdownList(pid); // Re-render untuk menghapusnya dari daftar
+        showToast('🗑️ Peserta dikeluarkan dari program', '#d9534f');
+    }
 }
 
 function updateDropdownCount(pid) {
@@ -1110,67 +1016,6 @@ function updateDropdownCount(pid) {
     const count = pg.peserta.length;
     const badge = document.getElementById('dropdown-count-' + pid);
     if (badge) badge.textContent = count;
-}
-
-// 🆕 FUNGSI PILIH SEMUA DI DROPDOWN (Hanya yang terfilter)
-function pilihSemuaDropdown(pid) {
-    const pg = absensiProgramList.find(p => p.id === pid);
-    if (!pg) return;
-    
-    const searchInput = document.getElementById(`peserta-dropdown-search-${pid}`);
-    const searchVal = searchInput ? norm(searchInput.value) : '';
-    
-    const usersToSelect = dataList.filter(u => {
-        if (!searchVal) return true;
-        return norm(u.nama).includes(searchVal) || norm(u.jenjang).includes(searchVal) || norm(u.username).includes(searchVal);
-    });
-
-    let updated = false;
-    const nowIso = new Date().toISOString();
-    usersToSelect.forEach(u => {
-        if (!pg.peserta.some(p => (typeof p === 'string' ? p : p.id) === u.id)) {
-            pg.peserta.push({ id: u.id, tanggalBergabung: nowIso });
-            updated = true;
-        }
-    });
-
-    if (updated) {
-        syncPesertaToEntri(pid);
-        saveData();
-    }
-    renderPesertaDropdownList(pid);
-    showToast('✅ Peserta (atau yang terfilter) telah dipilih', '#28a745');
-}
-
-// 🆕 FUNGSI BATAL SEMUA DI DROPDOWN (Hanya yang terfilter)
-function batalPilihSemuaDropdown(pid) {
-    const pg = absensiProgramList.find(p => p.id === pid);
-    if (!pg) return;
-
-    const searchInput = document.getElementById(`peserta-dropdown-search-${pid}`);
-    const searchVal = searchInput ? norm(searchInput.value) : '';
-
-    const usersToUncheck = dataList.filter(u => {
-        if (!searchVal) return true;
-        return norm(u.nama).includes(searchVal) || norm(u.jenjang).includes(searchVal) || norm(u.username).includes(searchVal);
-    }).map(u => u.id);
-
-    let updated = false;
-    pg.peserta = pg.peserta.filter(p => {
-        const pidStr = typeof p === 'string' ? p : p.id;
-        if (usersToUncheck.includes(pidStr)) {
-            updated = true;
-            return false; // Hapus dari array
-        }
-        return true; // Pertahankan
-    });
-
-    if (updated) {
-        syncPesertaToEntri(pid);
-        saveData();
-    }
-    renderPesertaDropdownList(pid);
-    showToast('🗑️ Peserta (atau yang terfilter) telah dibatalkan', '#d9534f');
 }
 
 function openAddPesertaModal(pid){
@@ -1344,11 +1189,7 @@ function renderAbsensiList(){
                     '</div>'+
                     '<div class="peserta-dropdown-panel" id="peserta-dropdown-'+pid+'">'+
                         '<div class="peserta-dropdown-search">'+
-                            '<input type="text" id="peserta-dropdown-search-'+pid+'" placeholder="Cari nama peserta..." oninput="renderPesertaDropdownList(\''+pid+'\')">'+
-                        '</div>'+
-                        '<div class="dropdown-action-btns">'+
-                            '<button type="button" class="btn-select-all" onclick="pilihSemuaDropdown(\''+pid+'\')">✓ Pilih Semua</button>'+
-                            '<button type="button" class="btn-unselect-all" onclick="batalPilihSemuaDropdown(\''+pid+'\')">✗ Batal Semua</button>'+
+                            '<input type="text" id="peserta-dropdown-search-'+pid+'" placeholder="Cari peserta di program..." oninput="renderPesertaDropdownList(\''+pid+'\')">'+
                         '</div>'+
                         '<div class="peserta-dropdown-list" id="peserta-dropdown-list-'+pid+'"></div>'+
                     '</div>'+
