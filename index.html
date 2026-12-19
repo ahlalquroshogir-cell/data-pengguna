@@ -87,15 +87,47 @@ tr.selected td{background:rgba(74,144,226,.15)}
 code.kode{background:rgba(111,66,193,.2);padding:3px 8px;border-radius:6px;color:#c9a8ff;font-weight:700;border:1px solid rgba(111,66,193,.3);font-size:12px}
 .toast{position:fixed;top:24px;right:24px;background:linear-gradient(135deg,rgba(40,167,69,.85) 0%,rgba(33,136,56,.75) 100%);color:#fff;padding:14px 24px;border-radius:14px;box-shadow:0 8px 32px rgba(0,0,0,.4);z-index:6000;display:none;max-width:360px;backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.25);font-weight:600;font-size:14px}
 
-.search-toolbar {position: sticky;top: 90px;z-index: 100;display: flex;gap: 10px;margin-bottom: 24px;padding: 10px 16px;background: rgba(10, 14, 26, 0.85);backdrop-filter: blur(16px) saturate(180%);border-radius: 999px;border: 1px solid rgba(255, 255, 255, 0.15);box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.1);align-items: center;flex-wrap: wrap;transition: all 0.3s ease;}
+.search-toolbar {position: sticky;top: 90px;z-index: 100;display: flex;gap: 10px;margin-bottom: 24px;padding: 10px 16px;background: rgba(255, 255, 255, 0.08);backdrop-filter: blur(20px) saturate(180%);-webkit-backdrop-filter: blur(20px) saturate(180%);border-radius: 999px;border: 1px solid rgba(255, 255, 255, 0.3);box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.4);align-items: center;flex-wrap: wrap;transition: all 0.3s ease;}
 .search-toolbar .search-box {flex: 1;min-width: 200px;margin-bottom: 0;}
-.search-toolbar .search-box input {background: transparent;border: none;border-bottom: 1px solid rgba(255,255,255,0.2);border-radius: 0;padding: 8px 14px 8px 36px;font-size: 13px;}
-.search-toolbar .search-box input:focus {border-bottom-color: #4a90e2;box-shadow: none;background: rgba(255,255,255,0.05);}
-.search-toolbar .filter-select {background: rgba(255,255,255,0.08);border: 1px solid rgba(255,255,255,0.2);border-radius: 999px;padding: 8px 16px;min-width: 160px;font-size: 13px;}
-.search-toolbar .btn {padding: 8px 16px;border-radius: 999px;font-size: 12px;white-space: nowrap;}
-.search-toolbar .bulk-info {border-radius: 999px;padding: 6px 14px;font-size: 12px;white-space: nowrap;display: flex;align-items: center;gap: 8px;background: rgba(255,255,255,0.1);}
-.bulk-clear {background: none;border: none;color: rgba(255,255,255,0.6);cursor: pointer;font-size: 14px;padding: 0 4px;}
+.search-toolbar .search-box input {background: rgba(255, 255, 255, 0.05);border: none;border-bottom: 1px solid rgba(255,255,255,0.3);border-radius: 0;padding: 8px 14px 8px 36px;font-size: 13px;color: #fff;}
+.search-toolbar .search-box input::placeholder {color: rgba(255,255,255,0.5);}
+.search-toolbar .search-box input:focus {border-bottom-color: rgba(255,255,255,0.8);box-shadow: none;background: rgba(255,255,255,0.1);outline: none;}
+.search-toolbar .filter-select {background: rgba(255,255,255,0.1);border: 1px solid rgba(255,255,255,0.25);border-radius: 999px;padding: 8px 16px;min-width: 160px;font-size: 13px;color: #fff;cursor: pointer;}
+.search-toolbar .filter-select option {background: #1a2340;color: #fff;}
+.search-toolbar .btn {padding: 8px 16px;border-radius: 999px;font-size: 12px;white-space: nowrap;transition: all 0.25s;}
+.search-toolbar .btn:hover {box-shadow: 0 0 15px rgba(255, 255, 255, 0.25);transform: translateY(-1px);}
+.search-toolbar .bulk-info {border-radius: 999px;padding: 6px 14px;font-size: 12px;white-space: nowrap;display: flex;align-items: center;gap: 8px;background: rgba(255,255,255,0.12);border: 1px solid rgba(255,255,255,0.2);color: #fff;}
+.bulk-clear {background: none;border: none;color: rgba(255,255,255,0.7);cursor: pointer;font-size: 14px;padding: 0 4px;transition: color 0.2s;}
 .bulk-clear:hover { color: #fff; }
+
+.peserta-dual-search {display: flex;gap: 10px;margin-bottom: 14px;flex-wrap: wrap;align-items: stretch;}
+.peserta-search-wrapper {flex: 1;min-width: 200px;position: relative;display: flex;flex-direction: column;}
+.peserta-search-wrapper .search-label {font-size: 11px;font-weight: 600;color: rgba(255,255,255,.6);margin-bottom: 5px;letter-spacing: .5px;text-transform: uppercase;display: flex;align-items: center;gap: 5px;}
+.peserta-search-wrapper .search-label .label-icon {font-size: 13px;}
+.peserta-search-wrapper input {width: 100%;padding: 10px 14px 10px 38px;background: rgba(255, 255, 255, 0.08);border: 1px solid rgba(255, 255, 255, 0.15);border-radius: 10px;font-size: 13px;color: #fff;transition: all 0.2s;font-family: inherit;}
+.peserta-search-wrapper input::placeholder {color: rgba(255,255,255,.4);}
+.peserta-search-wrapper input:focus {outline: none;background: rgba(255, 255, 255, 0.12);border-color: rgba(74, 144, 226, 0.6);box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.15);}
+.peserta-search-wrapper .search-icon {position: absolute;left: 12px;bottom: 12px;font-size: 14px;opacity: 0.6;pointer-events: none;}
+.peserta-search-wrapper.nama-search input:focus {border-color: rgba(40, 167, 69, 0.6);box-shadow: 0 0 0 3px rgba(40, 167, 69, 0.15);}
+.peserta-search-wrapper.kelas-search input:focus {border-color: rgba(23, 162, 184, 0.6);box-shadow: 0 0 0 3px rgba(23, 162, 184, 0.15);}
+.peserta-search-wrapper .clear-btn {position: absolute;right: 10px;bottom: 10px;background: rgba(255,255,255,.1);border: none;color: rgba(255,255,255,.6);width: 22px;height: 22px;border-radius: 50%;cursor: pointer;font-size: 12px;display: none;align-items: center;justify-content: center;transition: all 0.2s;}
+.peserta-search-wrapper .clear-btn:hover {background: rgba(217, 83, 79, 0.3);color: #fff;}
+.peserta-search-wrapper .clear-btn.show {display: flex;}
+
+/* 🆕 Style untuk dropdown compact di dalam absensi item */
+.dropdown-compact-search {display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap;}
+.dropdown-compact-search .peserta-search-wrapper {min-width:140px;}
+.dropdown-compact-search .peserta-search-wrapper input {padding:8px 12px 8px 32px;font-size:12px;}
+.dropdown-compact-search .peserta-search-wrapper .search-icon {left:10px;bottom:9px;font-size:12px;}
+.dropdown-compact-search .peserta-search-wrapper .clear-btn {right:6px;bottom:6px;width:18px;height:18px;font-size:10px;}
+.dropdown-compact-search .peserta-search-wrapper .search-label {font-size:10px;margin-bottom:3px;}
+
+.dropdown-filter-actions {display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap;}
+.dropdown-filter-actions button {flex:1;min-width:120px;padding:7px 10px;border-radius:8px;font-size:11px;font-weight:600;cursor:pointer;transition:all .2s;border:1px solid transparent;}
+.dropdown-filter-actions .btn-unselect-filtered {background:rgba(217,83,79,.2);border-color:rgba(217,83,79,.4)!important;color:#ff9a97;}
+.dropdown-filter-actions .btn-unselect-filtered:hover {background:rgba(217,83,79,.3);}
+
+.dropdown-filter-info {padding:6px 10px;font-size:11px;color:rgba(255,255,255,.5);text-align:center;display:none;background:rgba(255,255,255,.03);border-radius:6px;margin-bottom:8px;}
 
 .inline-actions {display: flex;gap: 12px;margin-top: 20px;padding-top: 16px;border-top: 1px solid rgba(255, 255, 255, 0.1);justify-content: flex-end;}
 .inline-actions button {padding: 10px 24px;border-radius: 10px;font-weight: 600;font-size: 14px;cursor: pointer;transition: all 0.25s;border: 1px solid transparent;}
@@ -192,7 +224,7 @@ code.kode{background:rgba(111,66,193,.2);padding:3px 8px;border-radius:6px;color
 .btn-dropdown-peserta .count-badge{background:rgba(255,255,255,.2);padding:2px 10px;border-radius:10px;font-size:11px}
 .btn-add-peserta{background:linear-gradient(135deg,rgba(40,167,69,.7) 0%,rgba(33,136,56,.6) 100%);color:#fff;border:1px solid rgba(40,167,69,.5);padding:8px 16px;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
 .peserta-dropdown-panel{max-height:0;overflow:hidden;transition:max-height .4s,padding .3s,margin .3s;background:rgba(255,255,255,.04);border-radius:10px;border:1px solid transparent;padding:0}
-.peserta-dropdown-panel.show{max-height:500px;padding:12px;border-color:rgba(23,162,184,.4);margin-top:12px}
+.peserta-dropdown-panel.show{max-height:600px;padding:12px;border-color:rgba(23,162,184,.4);margin-top:12px}
 .peserta-dropdown-list{max-height:280px;overflow-y:auto;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.1);border-radius:8px;padding:6px}
 .peserta-dropdown-empty{text-align:center;padding:18px;color:rgba(255,255,255,.5);font-style:italic;font-size:13px}
 .password-cell{display:flex;align-items:center;gap:8px}
@@ -249,6 +281,10 @@ code.kode{background:rgba(111,66,193,.2);padding:3px 8px;border-radius:6px;color
     .container{padding:16px 18px 40px}
     .search-toolbar {top: 80px;border-radius: 16px;padding: 12px;}
     .search-toolbar .btn {flex: 1 1 calc(50% - 5px);text-align: center;}
+    .peserta-dual-search {flex-direction: column;}
+    .peserta-search-wrapper {min-width: 100%;}
+    .dropdown-compact-search {flex-direction:column;}
+    .dropdown-compact-search .peserta-search-wrapper {min-width:100%;}
 }
 </style>
 </head>
@@ -298,7 +334,7 @@ code.kode{background:rgba(111,66,193,.2);padding:3px 8px;border-radius:6px;color
 
 <div class="search-toolbar">
 <div class="search-box"><input type="text" id="searchInput" placeholder="Cari nama, kelas, username..." oninput="renderList()"></div>
-<select class="filter-select" id="filterJenjangPengguna" onchange="renderList()"><option value="">Semua Jenjang / Kelas</option><option value="Lulus">Lulus</option><option value="VII">VII</option></select>
+<select class="filter-select" id="filterJenjangPengguna" onchange="renderList()"><option value="">Semua Jenjang / Kelas</option><option value="MA">MA</option><option value="MI">MI</option><option value="MTS">MTS</option><option value="PS">PS</option></select>
 <button type="button" class="btn btn-download-data" onclick="downloadUserData()">📊 Download Data</button>
 <button type="button" class="btn btn-bulk-qr" id="bulkQrBtn" onclick="downloadBulkQr()" disabled>📥 Download QR</button>
 <button type="button" class="btn btn-bulk-card" id="bulkCardBtn" onclick="downloadBulkCard()" disabled>🖼️ Cetak Kartu</button>
@@ -388,18 +424,34 @@ code.kode{background:rgba(111,66,193,.2);padding:3px 8px;border-radius:6px;color
 </div>
 
 <div class="modal-overlay" id="pesertaModal">
-<div class="modal-box" style="max-width:580px;">
+<div class="modal-box" style="max-width:620px;">
 <div class="modal-header"><h3 id="pesertaModalTitle">✅ Pilih Peserta Absensi</h3><button type="button" class="modal-close" onclick="closePesertaModal()">✕</button></div>
 <div class="modal-body">
-<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;padding:10px 14px;background:rgba(255,255,255,.06);border-radius:10px;font-size:13px;flex-wrap:wrap;gap:8px;border:1px solid rgba(255,255,255,.1);">
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;padding:10px 14px;background:rgba(255,255,255,.06);border-radius:10px;font-size:13px;flex-wrap:wrap;gap:8px;border:1px solid rgba(255,255,255,.1);">
 <span>Terpilih: <span style="font-weight:700;color:#a8c5ff;" id="pesertaCounter">0</span> / <span id="pesertaTotal">0</span></span>
 <span>
 <button type="button" onclick="pilihSemuaFiltered()" style="background:rgba(74,144,226,.2);border:1px solid rgba(74,144,226,.4);color:#a8c5ff;padding:5px 12px;border-radius:6px;font-size:12px;cursor:pointer;font-weight:600;">✓ Pilih Semua</button>
 <button type="button" onclick="batalPilihSemua()" style="background:rgba(74,144,226,.2);border:1px solid rgba(74,144,226,.4);color:#a8c5ff;padding:5px 12px;border-radius:6px;font-size:12px;cursor:pointer;font-weight:600;">✗ Batal Semua</button>
 </span>
 </div>
-<div class="search-box" style="margin-bottom:12px;"><input type="text" id="pesertaSearch" placeholder="Cari nama, kelas..." oninput="renderPesertaChecklist()"></div>
+
+<div class="peserta-dual-search">
+    <div class="peserta-search-wrapper nama-search">
+        <label class="search-label"><span class="label-icon">👤</span> Cari Nama / Username</label>
+        <span class="search-icon">🔍</span>
+        <input type="text" id="pesertaSearchNama" placeholder="Ketik nama atau username..." oninput="renderPesertaChecklist();toggleClearBtn('pesertaSearchNama')">
+        <button type="button" class="clear-btn" id="clearBtn-pesertaSearchNama" onclick="clearSearchInput('pesertaSearchNama')">✕</button>
+    </div>
+    <div class="peserta-search-wrapper kelas-search">
+        <label class="search-label"><span class="label-icon">🏫</span> Cari Kelas / Jenjang</label>
+        <span class="search-icon">🔍</span>
+        <input type="text" id="pesertaSearchKelas" placeholder="Ketik kelas (MA, VII, X-A...)" oninput="renderPesertaChecklist();toggleClearBtn('pesertaSearchKelas')">
+        <button type="button" class="clear-btn" id="clearBtn-pesertaSearchKelas" onclick="clearSearchInput('pesertaSearchKelas')">✕</button>
+    </div>
+</div>
+
 <div id="pesertaList" style="max-height:320px;overflow-y:auto;border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:10px;background:rgba(255,255,255,.03);"></div>
+<div id="pesertaFilterInfo" style="margin-top:10px;font-size:12px;color:rgba(255,255,255,.5);text-align:center;display:none;"></div>
 </div>
 <div class="modal-footer">
 <button type="button" class="btn-form btn-secondary" onclick="closePesertaModal()">Batal</button>
@@ -531,6 +583,51 @@ function generateRandomCode(length) {
     let result = '';
     for (let i = 0; i < length; i++) result += chars.charAt(Math.floor(Math.random() * chars.length));
     return result;
+}
+
+// Helper untuk toggle tombol clear di dual search modal
+function toggleClearBtn(inputId) {
+    const input = document.getElementById(inputId);
+    const btn = document.getElementById('clearBtn-' + inputId);
+    if (!input || !btn) return;
+    if (input.value.trim().length > 0) {
+        btn.classList.add('show');
+    } else {
+        btn.classList.remove('show');
+    }
+}
+
+function clearSearchInput(inputId) {
+    const input = document.getElementById(inputId);
+    if (!input) return;
+    input.value = '';
+    toggleClearBtn(inputId);
+    renderPesertaChecklist();
+    input.focus();
+}
+
+// 🆕 Helper untuk toggle tombol clear di dropdown peserta (dalam absensi item)
+function toggleDdClearBtn(inputId) {
+    const input = document.getElementById(inputId);
+    const btn = document.getElementById('clearBtn-' + inputId);
+    if (!input || !btn) return;
+    if (input.value.trim().length > 0) {
+        btn.classList.add('show');
+    } else {
+        btn.classList.remove('show');
+    }
+}
+
+// 🆕 Helper untuk clear search di dropdown peserta
+function clearDropdownSearch(pid, type) {
+    const inputId = `dd-search-${type}-${pid}`;
+    const input = document.getElementById(inputId);
+    const btn = document.getElementById('clearBtn-' + inputId);
+    if (!input) return;
+    input.value = '';
+    if (btn) btn.classList.remove('show');
+    renderPesertaDropdownList(pid);
+    input.focus();
 }
 
 function downloadUserData(){
@@ -835,39 +932,125 @@ const hw=Array.from(document.querySelectorAll('#hariGrid input:checked')).map(cb
 const ta=document.getElementById('telatAktif').checked;tempAbsensiProgram={id:nextAbsensiProgramId(),nama:document.getElementById('absensiNama').value.trim(),hariWajib:hw,tanggalDibuat:getTodayStr(),waktuMulai:document.getElementById('waktuMulai').value||'00:00',waktuSelesai:document.getElementById('waktuSelesai').value||'23:59',telatAktif:ta,telatDari:ta?document.getElementById('telatDari').value:null,telatSampai:ta?document.getElementById('telatSampai').value:null,peserta:[]};pesertaModalContext='create';editingPesertaProgramId=null;openPesertaModal()});
 
 const pesertaModal=document.getElementById('pesertaModal');
-function openPesertaModal(){document.getElementById('pesertaSearch').value='';const t=document.getElementById('pesertaModalTitle');t.textContent=pesertaModalContext==='add'?'➕ Tambah Peserta':pesertaModalContext==='edit'?'✏️ Edit Peserta':'✅ Pilih Peserta Absensi';document.getElementById('pesertaTotal').textContent=dataList.length;renderPesertaChecklist();pesertaModal.classList.add('show');document.body.style.overflow='hidden';setTimeout(()=>document.getElementById('pesertaSearch').focus(),200)}
-function closePesertaModal(){pesertaModal.classList.remove('show');document.body.style.overflow='';if(pesertaModalContext==='create')tempAbsensiProgram=null;pesertaModalContext='create';editingPesertaProgramId=null}
 
 function getFilteredPesertaForModal(){
-    const sv=norm(document.getElementById('pesertaSearch').value);
+    const svNama = norm(document.getElementById('pesertaSearchNama')?.value || '');
+    const svKelas = norm(document.getElementById('pesertaSearchKelas')?.value || '');
+    
     let bl=dataList;
     if(pesertaModalContext==='add'&&editingPesertaProgramId){
         const pg=absensiProgramList.find(p=>p.id===editingPesertaProgramId);
-        if(pg){ const cps=new Set((pg.peserta||[]).map(x => typeof x === 'string' ? x : x.id)); bl=dataList.filter(u=>!cps.has(u.id)) }
+        if(pg){ 
+            const cps=new Set((pg.peserta||[]).map(x => typeof x === 'string' ? x : x.id)); 
+            bl=dataList.filter(u=>!cps.has(u.id)) 
+        }
     }
-    return bl.filter(p=>!sv||norm(p.nama).includes(sv)||norm(p.jenjang).includes(sv)||norm(p.username).includes(sv)||norm(p.kodeAkses).includes(sv))
+    
+    return bl.filter(p=>{
+        const matchNama = !svNama || 
+            norm(p.nama).includes(svNama) || 
+            norm(p.username).includes(svNama) || 
+            norm(p.kodeAkses).includes(svNama);
+        
+        const matchKelas = !svKelas || norm(p.jenjang).includes(svKelas);
+        
+        return matchNama && matchKelas;
+    });
 }
+
+function openPesertaModal(){
+    const inputNama = document.getElementById('pesertaSearchNama');
+    const inputKelas = document.getElementById('pesertaSearchKelas');
+    if(inputNama) inputNama.value='';
+    if(inputKelas) inputKelas.value='';
+    
+    const clearNama = document.getElementById('clearBtn-pesertaSearchNama');
+    const clearKelas = document.getElementById('clearBtn-pesertaSearchKelas');
+    if(clearNama) clearNama.classList.remove('show');
+    if(clearKelas) clearKelas.classList.remove('show');
+    
+    const t=document.getElementById('pesertaModalTitle');
+    t.textContent=pesertaModalContext==='add'?'➕ Tambah Peserta':pesertaModalContext==='edit'?'✏️ Edit Peserta':'✅ Pilih Peserta Absensi';
+    document.getElementById('pesertaTotal').textContent=dataList.length;
+    renderPesertaChecklist();
+    pesertaModal.classList.add('show');
+    document.body.style.overflow='hidden';
+    
+    setTimeout(()=>{
+        if(inputNama) inputNama.focus();
+    },200);
+}
+
+function closePesertaModal(){pesertaModal.classList.remove('show');document.body.style.overflow='';if(pesertaModalContext==='create')tempAbsensiProgram=null;pesertaModalContext='create';editingPesertaProgramId=null}
 
 function renderPesertaChecklist(){
     const l=document.getElementById('pesertaList');
-    if(!dataList.length){l.innerHTML='<div class="empty">Belum ada data pengguna.</div>';return}
+    const infoEl = document.getElementById('pesertaFilterInfo');
+    
+    if(!dataList.length){
+        l.innerHTML='<div class="empty">Belum ada data pengguna.</div>';
+        if(infoEl) infoEl.style.display='none';
+        return;
+    }
+    
     const f=getFilteredPesertaForModal();
-    if(!f.length){l.innerHTML='<div class="empty">'+(pesertaModalContext==='add'?'✅ Semua pengguna sudah menjadi peserta.':'Tidak ada yang cocok.')+'</div>';updatePesertaCounter();return}
+    const svNama = norm(document.getElementById('pesertaSearchNama')?.value || '');
+    const svKelas = norm(document.getElementById('pesertaSearchKelas')?.value || '');
+    const isFiltering = svNama || svKelas;
+    
+    if(!f.length){
+        let emptyMsg = 'Tidak ada yang cocok.';
+        if(pesertaModalContext==='add') emptyMsg = '✅ Semua pengguna sudah menjadi peserta.';
+        if(isFiltering) emptyMsg = '🔍 Tidak ada hasil yang cocok dengan filter.';
+        l.innerHTML='<div class="empty">'+emptyMsg+'</div>';
+        
+        if(infoEl && isFiltering){
+            let infoText = 'Filter aktif: ';
+            if(svNama) infoText += `<strong style="color:#a8f0b8;">Nama="${esc(svNama)}"</strong>`;
+            if(svNama && svKelas) infoText += ' + ';
+            if(svKelas) infoText += `<strong style="color:#9ae8f0;">Kelas="${esc(svKelas)}"</strong>`;
+            infoText += ' → 0 hasil';
+            infoEl.innerHTML = infoText;
+            infoEl.style.display='block';
+        } else if(infoEl) {
+            infoEl.style.display='none';
+        }
+        
+        updatePesertaCounter();
+        return;
+    }
+    
     let cp=[];
     if((pesertaModalContext==='edit'||pesertaModalContext==='add')&&editingPesertaProgramId){
         const pg=absensiProgramList.find(p=>p.id===editingPesertaProgramId);
         if(pg) cp = (pg.peserta||[]).map(x => typeof x === 'string' ? x : x.id);
     } else if(tempAbsensiProgram) { cp = (tempAbsensiProgram.peserta||[]).map(x => typeof x === 'string' ? x : x.id); }
+    
     l.innerHTML=f.map(p=>{
         const ic=cp.includes(p.id);
         return'<label style="display:flex;align-items:center;padding:10px 12px;border-radius:8px;cursor:pointer;"><input type="checkbox" value="'+p.id+'" '+(ic?'checked':'')+' onchange="togglePesertaItem(\''+p.id+'\', this.checked)" style="margin-right:12px;width:16px;height:16px;cursor:pointer;accent-color:#4a90e2;"><div style="flex:1;"><div style="font-weight:700;color:#fff;">'+esc(p.nama)+'</div><div style="font-size:12px;color:rgba(255,255,255,.6);">'+esc(p.jenjang)+' • @'+esc(p.username||'-')+'</div></div></label>'
     }).join('');
-    updatePesertaCounter()
+    
+    if(infoEl){
+        if(isFiltering){
+            let infoText = 'Filter aktif: ';
+            if(svNama) infoText += `<strong style="color:#a8f0b8;">Nama="${esc(svNama)}"</strong>`;
+            if(svNama && svKelas) infoText += ' + ';
+            if(svKelas) infoText += `<strong style="color:#9ae8f0;">Kelas="${esc(svKelas)}"</strong>`;
+            infoText += ` → <strong style="color:#fff;">${f.length}</strong> hasil ditemukan`;
+            infoEl.innerHTML = infoText;
+            infoEl.style.display='block';
+        } else {
+            infoEl.style.display='none';
+        }
+    }
+    
+    updatePesertaCounter();
 }
 
 function togglePesertaItem(uid,c){
     let cp;
-    const nowIso = new Date().toISOString(); // Presisi milidetik
+    const nowIso = new Date().toISOString();
     if((pesertaModalContext==='edit'||pesertaModalContext==='add')&&editingPesertaProgramId){
         const pg=absensiProgramList.find(p=>p.id===editingPesertaProgramId);
         if(!pg)return;
@@ -951,40 +1134,69 @@ function togglePesertaDropdown(pid){
         }
         p.classList.add('show');b.classList.add('active');expandedPesertaDropdownId=pid;
         renderPesertaDropdownList(pid);
-        setTimeout(()=>{const si=document.getElementById('peserta-dropdown-search-'+pid);if(si)si.focus()},100);
+        setTimeout(()=>{const si=document.getElementById('dd-search-nama-'+pid);if(si)si.focus()},100);
     }
 }
 
-// 🆕 DROPDOWN HANYA MENAMPILKAN PESERTA YANG SUDAH TERDAFTAR DI PROGRAM
+// 🆕 Dropdown peserta dengan 2 kolom pencarian (nama & kelas) + tombol keluarkan semua filter
 function renderPesertaDropdownList(pid) {
     const le = document.getElementById('peserta-dropdown-list-' + pid);
     if (!le) return;
     const pg = absensiProgramList.find(p => p.id === pid);
     if (!pg) return;
     
-    // Ambil hanya ID peserta yang saat ini ada di program
     const currentPesertaIds = (pg.peserta || []).map(x => typeof x === 'string' ? x : x.id);
     
-    const si = document.getElementById('peserta-dropdown-search-' + pid);
-    const sv = si ? norm(si.value) : '';
+    const siNama = document.getElementById(`dd-search-nama-${pid}`);
+    const siKelas = document.getElementById(`dd-search-kelas-${pid}`);
+    const svNama = siNama ? norm(siNama.value) : '';
+    const svKelas = siKelas ? norm(siKelas.value) : '';
     
-    // Filter: HARUS ada di program, DAN cocok dengan pencarian (jika ada)
+    // Filter: harus ada di program + cocok dengan filter
     const displayList = dataList.filter(u => {
         if (!currentPesertaIds.includes(u.id)) return false;
-        if (!sv) return true;
-        return norm(u.nama).includes(sv) || norm(u.jenjang).includes(sv) || norm(u.username).includes(sv);
+        const matchNama = !svNama || norm(u.nama).includes(svNama) || norm(u.username).includes(svNama) || norm(u.kodeAkses).includes(svNama);
+        const matchKelas = !svKelas || norm(u.jenjang).includes(svKelas);
+        return matchNama && matchKelas;
     });
 
+    // Info filter
+    const infoEl = document.getElementById(`dd-filter-info-${pid}`);
+    if (infoEl) {
+        if (svNama || svKelas) {
+            let infoText = '🔍 Filter: ';
+            if (svNama) infoText += `<strong style="color:#a8f0b8;">"${esc(svNama)}"</strong>`;
+            if (svNama && svKelas) infoText += ' + ';
+            if (svKelas) infoText += `<strong style="color:#9ae8f0;">"${esc(svKelas)}"</strong>`;
+            infoText += ` → ${displayList.length} hasil`;
+            infoEl.innerHTML = infoText;
+            infoEl.style.display = 'block';
+        } else {
+            infoEl.style.display = 'none';
+        }
+    }
+
+    // 🆕 Logic Tombol Keluarkan Semua (Hanya muncul jika ada filter)
+    const actionContainer = document.getElementById(`dd-filter-actions-${pid}`);
+    if (actionContainer) {
+        if (svNama || svKelas) {
+            actionContainer.style.display = 'flex';
+        } else {
+            actionContainer.style.display = 'none';
+        }
+    }
+
     if (!displayList.length) {
-        le.innerHTML = '<div class="peserta-dropdown-empty">Belum ada peserta di program ini.</div>';
+        le.innerHTML = '<div class="peserta-dropdown-empty">Tidak ada peserta yang cocok dengan filter.</div>';
         return;
     }
 
     le.innerHTML = displayList.map(u => {
-        // Checkbox selalu checked karena mereka sudah di program. 
-        // accent-color merah memberi isyarat visual bahwa "uncheck = mengeluarkan"
-        return `<label style="display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:6px;cursor:pointer;background:rgba(40,167,69,0.15);">
-            <input type="checkbox" checked onchange="onDropdownPesertaChange('${pid}', '${u.id}', false)" style="width:16px;height:16px;cursor:pointer;accent-color:#d9534f;">
+        return `<label style="display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:6px;cursor:pointer;background:rgba(40,167,69,0.15);transition:background .2s;">
+            <input type="checkbox" checked 
+                   onclick="event.stopPropagation()" 
+                   onchange="onDropdownPesertaChange('${pid}', '${u.id}', this.checked)" 
+                   style="width:16px;height:16px;cursor:pointer;accent-color:#d9534f;">
             <div style="flex:1;min-width:0;">
                 <div style="font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(u.nama)}</div>
                 <div style="font-size:11px;color:rgba(255,255,255,.6);">${esc(u.jenjang)} • @${esc(u.username || '-')}</div>
@@ -995,19 +1207,67 @@ function renderPesertaDropdownList(pid) {
     updateDropdownCount(pid);
 }
 
-// 🆕 MENANGANI PENGELUARAN PESERTA DARI DROPDOWN
+// 🆕 Bug fix: dropdown tidak menutup saat uncheck + tampilkan nama di toast
 function onDropdownPesertaChange(pid, uid, isChecked) {
     const pg = absensiProgramList.find(p => p.id === pid);
     if (!pg) return;
     
-    // Jika isChecked false, berarti user ingin mengeluarkan peserta
     if (!isChecked) {
+        const u = dataList.find(x => x.id === uid);
+        const namaPeserta = u ? u.nama : uid;
+        
         pg.peserta = pg.peserta.filter(p => (typeof p === 'string' ? p : p.id) !== uid);
         syncPesertaToEntri(pid);
         saveData();
-        renderPesertaDropdownList(pid); // Re-render untuk menghapusnya dari daftar
-        showToast('🗑️ Peserta dikeluarkan dari program', '#d9534f');
+        
+        // Re-render daftar (dropdown TETAP TERBUKA karena expandedPesertaDropdownId masih aktif)
+        renderPesertaDropdownList(pid);
+        updateDropdownCount(pid);
+        
+        showToast(`🗑️ ${namaPeserta} dikeluarkan dari program`, '#d9534f');
     }
+}
+
+// 🆕 Keluarkan SEMUA peserta yang sedang terfilter dengan KONFIRMASI
+function unselectAllFiltered(pid) {
+    const pg = absensiProgramList.find(p => p.id === pid);
+    if (!pg) return;
+    
+    const siNama = document.getElementById(`dd-search-nama-${pid}`);
+    const siKelas = document.getElementById(`dd-search-kelas-${pid}`);
+    const svNama = siNama ? norm(siNama.value) : '';
+    const svKelas = siKelas ? norm(siKelas.value) : '';
+    
+    // Ambil ID peserta yang sedang tampil di filter
+    const currentPesertaIds = (pg.peserta || []).map(x => typeof x === 'string' ? x : x.id);
+    const toRemove = dataList.filter(u => {
+        if (!currentPesertaIds.includes(u.id)) return false;
+        const matchNama = !svNama || norm(u.nama).includes(svNama) || norm(u.username).includes(svNama) || norm(u.kodeAkses).includes(svNama);
+        const matchKelas = !svKelas || norm(u.jenjang).includes(svKelas);
+        return matchNama && matchKelas;
+    }).map(u => u.id);
+    
+    if (!toRemove.length) {
+        showToast('⚠️ Tidak ada peserta yang cocok dengan filter untuk dikeluarkan', '#f0ad4e');
+        return;
+    }
+    
+    // 🆕 Pop-up Konfirmasi
+    if (!confirm(`Apakah Anda yakin ingin mengeluarkan ${toRemove.length} peserta yang terfilter dari program ini?`)) {
+        return;
+    }
+    
+    pg.peserta = pg.peserta.filter(p => {
+        const pid2 = typeof p === 'string' ? p : p.id;
+        return !toRemove.includes(pid2);
+    });
+    
+    syncPesertaToEntri(pid);
+    saveData();
+    renderPesertaDropdownList(pid);
+    updateDropdownCount(pid);
+    
+    showToast(`🗑️ ${toRemove.length} peserta dikeluarkan dari program`, '#d9534f');
 }
 
 function updateDropdownCount(pid) {
@@ -1188,9 +1448,24 @@ function renderAbsensiList(){
                         '</div>'+
                     '</div>'+
                     '<div class="peserta-dropdown-panel" id="peserta-dropdown-'+pid+'">'+
-                        '<div class="peserta-dropdown-search">'+
-                            '<input type="text" id="peserta-dropdown-search-'+pid+'" placeholder="Cari peserta di program..." oninput="renderPesertaDropdownList(\''+pid+'\')">'+
+                        '<div class="dropdown-compact-search">'+
+                            '<div class="peserta-search-wrapper nama-search">'+
+                                '<label class="search-label"><span class="label-icon">👤</span> Nama</label>'+
+                                '<span class="search-icon">🔍</span>'+
+                                '<input type="text" id="dd-search-nama-'+pid+'" placeholder="Cari nama..." oninput="renderPesertaDropdownList(\''+pid+'\');toggleDdClearBtn(\'dd-search-nama-'+pid+'\')">'+
+                                '<button type="button" class="clear-btn" id="clearBtn-dd-search-nama-'+pid+'" onclick="clearDropdownSearch(\''+pid+'\',\'nama\')">✕</button>'+
+                            '</div>'+
+                            '<div class="peserta-search-wrapper kelas-search">'+
+                                '<label class="search-label"><span class="label-icon">🏫</span> Kelas</label>'+
+                                '<span class="search-icon">🔍</span>'+
+                                '<input type="text" id="dd-search-kelas-'+pid+'" placeholder="Cari kelas..." oninput="renderPesertaDropdownList(\''+pid+'\');toggleDdClearBtn(\'dd-search-kelas-'+pid+'\')">'+
+                                '<button type="button" class="clear-btn" id="clearBtn-dd-search-kelas-'+pid+'" onclick="clearDropdownSearch(\''+pid+'\',\'kelas\')">✕</button>'+
+                            '</div>'+
                         '</div>'+
+                        '<div class="dropdown-filter-actions" id="dd-filter-actions-'+pid+'" style="display:none;">'+
+                            '<button type="button" class="btn-unselect-filtered" onclick="unselectAllFiltered(\''+pid+'\')">🗑️ Keluarkan Semua (Filter)</button>'+
+                        '</div>'+
+                        '<div class="dropdown-filter-info" id="dd-filter-info-'+pid+'"></div>'+
                         '<div class="peserta-dropdown-list" id="peserta-dropdown-list-'+pid+'"></div>'+
                     '</div>'+
                 '</div>'+
